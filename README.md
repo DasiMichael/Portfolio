@@ -64,13 +64,13 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   blob swells out of the button, a dark one follows and fills the screen, then the links (Home, About, Work, Contact) rise
   in one by one; the button's three bars are goo-filtered (`#goo`) so they melt into an X. Closes with the button, Escape,
   or a link (the menu folds away first, then the page transition plays); the page doesn't scroll while it is open.
-- Page transition between the inner pages (About / Work / Contact): `pixelTo` in `js/main.js` draws a
-  full-viewport grid of small square tiles (about 42 across the long side, theme colour = a lighter mix of the page
-  background) on ONE `<canvas class="px-overlay">`. The tiles grow over the old page from the edges in, the view is
-  swapped underneath, then they shrink and fade away from the centre outward (delay = distance from the centre), opening
-  the new page as a stepped pixel circle. One canvas keeps it at a steady 60fps; it has `pointer-events: none` and is
-  removed when done (about 3s in total). Timings: `PX`. Home <-> About/Work use their own transitions.
-- Routing (`go`, `showRoute` in `js/main.js`): any `<a data-route="home|about|work">` pushes a history entry and switches
+- Page transition between the inner pages (About / Work / Contact): `morphTo` / `stepMorph` in `js/main.js`, the same kind of
+  morph as Home <-> About. The old headline's two lines (clones) glide to where the new page's headline sits, deleting and
+  retyping themselves into its words (typing speed is scaled to the length of the words); the 3D head glides from one page's
+  slot to the other's (About <-> Contact) or shrinks and fades away / grows back in (Work has no head); the rest of the old page
+  fades while it happens, then the views swap in one frame and the new page's content rises in. The nav bar stays put. The new
+  page's headline and slot are measured from its own layout (shown invisibly for a moment), and the page scrolls to the top
+  first if needed. Timings: `MX` (about 1.6s). Home <-> About / Work use their own transitions.- Routing (`go`, `showRoute` in `js/main.js`): any `<a data-route="home|about|work">` pushes a history entry and switches
   view; Back/Forward and direct `#about` / `#work` links work. Other `#…` links are inert placeholders.
 - `assets/head.png`: extracted from `portfolo pdf.pdf` (the About page reuses the same image).
 

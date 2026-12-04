@@ -944,69 +944,128 @@ function fadeTo(target) {
   }, 320);
 }
 
-// Radial pixel transition between the inner pages (About / Work / Contact): a grid of square tiles in the theme
-// colour closes over the old page from the edges in, the page underneath is swapped, then the tiles shrink and fade
-// away from the centre outward (each tile delayed by its distance from the centre), so the new page opens up as a
-// stepped, pixelated circle. All ~1000 tiles are drawn on ONE canvas (one compositor layer, one draw per frame:
-// far smoother than a thousand animated elements). The canvas never takes pointer events and is removed when done.
-const PX = { cover: { spread: .55, dur: .5 }, open: { spread: 1.15, dur: .75 } };
-const smooth = (t) => t * t * (3 - 2 * t);
-function pixelColor() {                                         // a lighter shade of the page's theme colour
-  const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [32, 32, 32];
-  const mix = (c) => Math.round(+c + (255 - +c) * 0.10);
-  return `rgb(${mix(m[0])},${mix(m[1])},${mix(m[2])})`;
-}
-function pixelTo(target) {
-  document.querySelectorAll('.px-overlay').forEach((n) => n.remove());
-  const vw = innerWidth, vh = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-  const cv = document.createElement('canvas');
-  cv.className = 'px-overlay';
-  cv.setAttribute('aria-hidden', 'true');
-  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
-  document.body.appendChild(cv);
-  const ctx = cv.getContext('2d');
-  ctx.scale(dpr, dpr);
-  ctx.fillStyle = pixelColor();
-
-  const size = Math.max(26, Math.ceil(Math.max(vw, vh) / 42));  // small square tiles
-  const cols = Math.ceil(vw / size), rows = Math.ceil(vh / size);
-  const ox = Math.round((vw - cols * size) / 2), oy = Math.round((vh - rows * size) / 2);
-  const cx = (cols - 1) / 2, cy = (rows - 1) / 2, maxD = Math.hypot(cx, cy) || 1;
-  const n = cols * rows, dist = new Float32Array(n);
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) dist[y * cols + x] = Math.hypot(x - cx, y - cy) / maxD;   // 0 centre .. 1 corner
-
-  xf.active = true; xf.dir = 'fade';
-  const t0 = performance.now(), closeEnd = (PX.cover.spread + PX.cover.dur) * 1000 + 60;
-  const total = closeEnd + (PX.open.spread + PX.open.dur) * 1000 + 40;
-  let swapped = false;
-  function frame(now) {
-    if (!cv.isConnected) return;                                // superseded by another transition
-    const t = now - t0;
-    if (!swapped && t >= closeEnd) {
-      swapped = true;
-      showRoute(target);                                        // fully covered: swap the page underneath
-      xf.active = false;                                        // the new page is interactive straight away
-      if (want !== xf.mode) { go(want); if (!cv.isConnected) return; }
-    }
-    if (t >= total) { cv.remove(); return; }
-    ctx.clearRect(0, 0, vw, vh);
-    const sec = t / 1000, so = (t - closeEnd) / 1000;
-    for (let i = 0; i < n; i++) {
-      const d = dist[i];
-      const p = swapped
-        ? 1 - smooth(clamp((so - d * PX.open.spread) / PX.open.dur, 0, 1))       // opening: centre first
-        : smooth(clamp((sec - (1 - d) * PX.cover.spread) / PX.cover.dur, 0, 1)); // closing: edges first
-      if (p < 0.004) continue;
-      const x = ox + (i % cols) * size, y = oy + Math.floor(i / cols) * size;
-      if (p > 0.996) { ctx.globalAlpha = 1; ctx.fillRect(x, y, size, size); continue; }
-      const s = size * p;
-      ctx.globalAlpha = p;
-      ctx.fillRect(x + (size - s) / 2, y + (size - s) / 2, s, s);
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(frame);
+// Inner pages (About / Work / Contact) -> each other: the same kind of morph as Home <-> About. The old headline's two
+// lines (clones) glide to where the new page's headline sits, deleting and retyping themselves into its words; the
+// 3D head glides from one page's slot to the other's (About <-> Contact) or shrinks away / grows in (Work has no head);
+// the rest of the old page fades while it happens, then the new page takes over and its content rises in. The nav
+// bar stays where it is. Where the new page sits is measured from its own layout (shown invisibly for a moment).
+const MX = { dur: 1.3, navAt: 1.6, headDelay: 0.22 };       // the head waits until the old page has faded
+const HEADLINE = { about: '.headline span', work: '.w-headline span', contact: '.c-headline span' };
+const lerp = (a, b, t) => a + (b - a) * t;
+const slotState = (mode) => {                                   // the head's box on a page, at scroll 0
+  const el = slotOf(mode);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return { kT: r.width / (HEAD.w * view.s), cx: r.left + r.width / 2 - view.w / 2, cy: view.h / 2 - (r.top + r.height / 2) };
+};
+function measureView(mode) {                                    // headline lines + head slot of a page that is not showing
+  const el = VIEW_EL[mode], keep = el.getAttribute('style');
+  if (mode !== 'about') {                                       // About is parked in layout already; the others are display:none
+    el.style.cssText = 'display:block;visibility:hidden;position:fixed;left:0;top:0;width:100%;overflow:hidden;pointer-events:none';
   }
-  requestAnimationFrame(frame);
+  const lines = [...el.querySelectorAll(HEADLINE[mode])].map(measureAbout);
+  const head = slotState(mode);
+  if (mode !== 'about') { if (keep === null) el.removeAttribute('style'); else el.setAttribute('style', keep); }
+  return { lines, head };
+}
+// everything on a page except the nav bar and the headline: these fade out first (listed in full, not taken from REVEAL,
+// which no longer names Work's project cards because they animate on scroll instead)
+const FADE = {
+  about: '.lede, .body, .btn, .portrait figcaption',
+  work: '.w-lede, .p-card, .p-title, .p-desc, .p-link',
+  contact: '.c-label, .c-lede, .c-details > div, .c-foot > *',
+};
+const fadeSel = (mode) => FADE[mode];
+
+function morphTo(target) {
+  const from = xf.mode;
+  clearClones();
+  xf.active = true; xf.dir = 'wait';                            // (the head keeps tracking its slot while the page scrolls up)
+  let waited = 0;
+  const begin = () => {
+    if (xf.mode !== from) { xf.active = false; return; }
+    const oldEls = [...VIEW_EL[from].querySelectorAll(HEADLINE[from])];
+    const olds = oldEls.map(measureAbout);
+    const nu = measureView(target);
+    const headA = slotState(from), headB = nu.head;
+
+    xf.lines = olds.map((fm, i) => {
+      const tm = XF_LINES[i] || XF_LINES[XF_LINES.length - 1];
+      const to = nu.lines[i], old = fm.text, neu = to.text;
+      const eraseRate = clamp(0.5 / Math.max(old.length, 1), 0.015, 0.04);
+      const eraseEnd = tm.eraseAt + old.length * eraseRate;
+      const typeAt = eraseEnd + 0.04;
+      const typeRate = clamp((MX.navAt - 0.25 - typeAt) / Math.max(neu.length, 1), 0.02, 0.06);
+      const el = document.createElement('div');
+      el.className = 'xfer-line';
+      el.innerHTML = '<span class="xfer-text"></span><i class="xfer-caret"></i>';
+      const base = Math.max(fm.size, to.size);
+      el.style.fontFamily = fm.family; el.style.fontWeight = fm.weight; el.style.fontSize = base + 'px';
+      hero.insertBefore(el, canvas);
+      return { delay: tm.delay, eraseAt: tm.eraseAt, eraseRate, typeAt, typeRate, el, base, text: el.firstChild, caret: el.lastChild, from: fm, to, old, neu };
+    });
+    oldEls.forEach((n) => n.classList.add('mh'));               // the clones carry the old words from the first frame
+    xf.fadeEls = [...VIEW_EL[from].querySelectorAll(fadeSel(from))];
+    xf.fadeEls.forEach((n) => n.classList.add('mo'));           // the rest of the old page fades away
+    xf.oldEls = oldEls;
+    xf.mp = { from, target, headA, headB };
+    document.querySelectorAll('.nav a[data-route]').forEach((a) => { if (a.dataset.route === target) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });   // the nav already points at where we are going
+    root.classList.add('xf-inner');                             // the hero layer (clones + head) shows even over Work
+    xf.dir = 'morph';
+    xf.t0 = performance.now();
+  };
+  const settle = () => {                                         // measure from the top of the page: scroll there first
+    if (window.scrollY < 2 || waited > 900) { window.scrollTo(0, 0); begin(); return; }
+    waited += 16; requestAnimationFrame(settle);
+  };
+  if (window.scrollY >= 2) window.scrollTo({ top: 0, behavior: 'smooth' });
+  settle();
+}
+
+function stepMorph(now) {
+  const { headA, headB, target } = xf.mp;
+  const t = XF_FREEZE !== null ? +XF_FREEZE : (now - xf.t0) / 1000;
+  const p = easeInOut(clamp((t - MX.headDelay) / MX.dur, 0, 1));
+  for (const L of xf.lines) {
+    const e = easeInOut(clamp((t - L.delay) / MX.dur, 0, 1));
+    const x = lerp(L.from.left, L.to.left, e), y = lerp(L.from.top, L.to.top, e);
+    const sc = lerp(L.from.size, L.to.size, e) / L.base;
+    L.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+    const erased = t < L.eraseAt ? 0 : Math.floor((t - L.eraseAt) / L.eraseRate);
+    const wiped = erased >= L.old.length;
+    let s = L.old;
+    if (t >= L.eraseAt) s = wiped ? '' : L.old.slice(0, L.old.length - erased);
+    if (wiped && t >= L.typeAt) s = L.neu.slice(0, Math.min(L.neu.length, Math.floor((t - L.typeAt) / L.typeRate) + 1));
+    if (wiped) { L.el.style.fontFamily = L.to.family; L.el.style.fontWeight = L.to.weight; }
+    L.text.textContent = s;
+    L.caret.style.display = t >= L.eraseAt && t < MX.navAt - 0.2 ? 'inline-block' : 'none';
+  }
+  // the head: slot -> slot, or fading/shrinking away (to Work) or growing in (from Work)
+  const A = headA || headB, B = headB || headA;
+  if (A) {
+    // (to Work) the head is completely gone early, well before the new page swaps in; (from Work) it only appears once the page is up
+    const vis = headA && headB ? 1
+      : headA ? 1 - easeInOut(clamp((t - 0.1) / 0.65, 0, 1))
+      : easeInOut(clamp((t - 0.55) / 0.9, 0, 1));
+    xf.kT = lerp(A.kT, B.kT, p) * (0.82 + 0.18 * vis);
+    xf.cx = lerp(A.cx, B.cx, p); xf.cy = lerp(A.cy, B.cy, p);
+    xf.e = 1;
+    canvas.style.opacity = vis < 0.004 ? '0' : vis.toFixed(3);
+    placeHead();
+  }
+  if (t >= MX.navAt && XF_FREEZE === null) finishMorph(target);
+}
+
+function finishMorph(target) {
+  const { from } = xf.mp;
+  xf.mp = null;
+  xf.oldEls.forEach((n) => n.classList.remove('mh'));
+  xf.fadeEls.forEach((n) => n.classList.remove('mo'));
+  canvas.style.opacity = '';
+  root.classList.remove('xf-inner');
+  showRoute(target);                                            // drops the clones and swaps the views in the same frame: the new headline sits exactly where they were
+  revealIn(target, [HEADLINE[target], '.bar a'].join(', '));
+  if (want !== xf.mode) go(want);                               // the user went Back/Forward meanwhile
 }
 function go(target) {
   want = target;
@@ -1014,7 +1073,7 @@ function go(target) {
   if (!ready || reduceMotion) showRoute(target);
   else if (xf.mode === 'home' && target === 'about') startTransition('in');
   else if (xf.mode === 'about' && target === 'home') startTransition('out');
-  else if (xf.mode !== 'home' && target !== 'home') pixelTo(target);   // About / Work / Contact
+  else if (xf.mode !== 'home' && target !== 'home') morphTo(target);   // About / Work / Contact
   else fadeTo(target);
 }
 
@@ -1080,7 +1139,8 @@ async function boot() {
     const dt = Math.min((now - last) / 1000, 1 / 30);
     last = now; time += dt;
     if (noHead(xf.mode) && !xf.active) return;              // Work: the 3D layer is hidden, so don't draw it
-    if (xf.active && xf.dir !== 'fade') stepTransition(now);
+    if (xf.active && (xf.dir === 'in' || xf.dir === 'out')) stepTransition(now);
+    else if (xf.active && xf.dir === 'morph') stepMorph(now);
     else if (slotOf(xf.mode)) trackAbout();
     updateHead(dt);
     updatePill(dt);
