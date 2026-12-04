@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Designer — Portfolio</title>
+  <meta name="description" content="Product designer portfolio.">
+  <meta name="theme-color" content="#202020">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Ultra&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/work.css">
+  <link rel="stylesheet" href="css/contact.css">
+
+  <script>
+    /* deep links: open straight onto the About / Work / Contact view (set before first paint so there is no flash of the hero) */
+    if (location.hash === '#about') document.documentElement.classList.add('is-about');
+    else if (location.hash === '#work') document.documentElement.classList.add('is-work');
+    else if (location.hash === '#contact') document.documentElement.classList.add('is-contact');
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <!-- ============ Home view ============ -->
+  <main class="hero" id="hero">
+
+    <!-- Everything inside .stage is laid out on the 1728x1117 design frame, scaled by --u -->
+    <div class="stage" id="stage">
+      <h1 class="title">
+        <span class="product">Product</span>
+        <span class="designer">Designer</span>
+      </h1>
+
+      <!-- Static fallbacks: visible while WebGL loads, or if it is unavailable -->
+      <img class="fb fb-head" src="assets/head.png" alt="" aria-hidden="true">
+    </div>
+
+    <!-- 3D layer: the chrome head (looks at the cursor, and stays alive across both views) + stretchy goo -->
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <!-- Symbiote chrome button; follows the cursor, goo stays attached to the hair -->
+    <a class="pill" id="pill" href="#about" data-route="about" aria-label="About me">
+      <span class="pill-inner">
+        <svg class="pill-art" viewBox="0 0 845 253" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="pg-ring" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f4f4f4"/>
+              <stop offset=".5" stop-color="#7a7a7a"/>
+              <stop offset="1" stop-color="#f4f4f4"/>
+            </linearGradient>
+            <linearGradient id="pg-base" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0"   stop-color="#d4d4d4"/>
+              <stop offset=".12" stop-color="#9c9c9c"/>
+              <stop offset=".34" stop-color="#4b4b4b"/>
+              <stop offset=".56" stop-color="#262626"/>
+              <stop offset=".78" stop-color="#585858"/>
+              <stop offset=".92" stop-color="#b4b4b4"/>
+              <stop offset="1"   stop-color="#e6e6e6"/>
+            </linearGradient>
+            <filter id="pg-blur" x="-10%" y="-30%" width="120%" height="160%">
+              <feGaussianBlur stdDeviation="3.2"/>
+            </filter>
+            <clipPath id="pg-clip"><rect x="14" y="14" width="817" height="225" rx="112.5"/></clipPath>
+          </defs>
+          <rect x="2" y="2" width="841" height="249" rx="124.5" fill="#1a1a1a" stroke="url(#pg-ring)" stroke-width="4"/>
+          <rect x="12" y="12" width="821" height="229" rx="114.5" fill="url(#pg-base)" stroke="#ececec" stroke-width="3"/>
+          <g clip-path="url(#pg-clip)" filter="url(#pg-blur)">
+            <ellipse cx="185" cy="72" rx="118" ry="31" fill="#fff" transform="rotate(-3 185 72)"/>
+            <ellipse cx="395" cy="66" rx="108" ry="19" fill="#bcbcbc" opacity=".85"/>
+            <path d="M650 58 Q735 30 800 42 Q834 56 826 112 Q770 78 650 58Z" fill="#f6f6f6"/>
+            <ellipse cx="118" cy="173" rx="52" ry="13" fill="#f0f0f0"/>
+            <path d="M200 200 Q430 170 640 176 Q740 160 812 172 Q826 196 800 210 Q520 218 200 200Z" fill="#cfcfcf" opacity=".9"/>
+            <path d="M640 176 Q740 158 812 170 Q824 192 800 204 Q710 200 640 190Z" fill="#f7f7f7"/>
+            <ellipse cx="38" cy="108" rx="13" ry="48" fill="#f4f4f4"/>
+            <ellipse cx="826" cy="108" rx="9" ry="40" fill="#efefef"/>
+          </g>
+        </svg>
+        <span class="pill-sheen" aria-hidden="true"></span>
+        <span class="pill-label">About Me</span>
+      </span>
+    </a>
+  </main>
+
+  <!-- ============ About view ============
+       Lives in the same document so the one WebGL head can simply move into its place here
+       (the <img id="head"> is its footprint, and the fallback if WebGL is unavailable). -->
+  <div class="about" id="about-view">
+    <div class="about-stage">
+
+      <header class="bar">
+        <a class="name" href="./" data-route="home">Dasi Michael Mauklo</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#about" data-route="about" aria-current="page">About</a>
+          <a href="#work" data-route="work">Work</a>
+          <a href="#contact" data-route="contact">Contact</a>
+        </nav>
+      </header>
+
+      <div class="about-main">
+        <section class="intro">
+          <h1 class="headline"><span>Behind</span> <span>the chrome.</span></h1>
+          <p class="lede">A product designer with a curious mind and a human point of view.</p>
+          <p class="body">I turn complex ideas into digital experiences that feel clear, considered, and a little unexpected.</p>
+
+          <a class="btn" href="#contact" data-route="contact">
+            <span class="btn-inner">
+              <svg class="btn-art" viewBox="0 0 845 253" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="ab-ring" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f4f4f4"/>
+                    <stop offset=".5" stop-color="#7a7a7a"/>
+                    <stop offset="1" stop-color="#f4f4f4"/>
+                  </linearGradient>
+                  <linearGradient id="ab-base" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0"   stop-color="#d4d4d4"/>
+                    <stop offset=".12" stop-color="#9c9c9c"/>
+                    <stop offset=".34" stop-color="#4b4b4b"/>
+                    <stop offset=".56" stop-color="#262626"/>
+                    <stop offset=".78" stop-color="#585858"/>
+                    <stop offset=".92" stop-color="#b4b4b4"/>
+                    <stop offset="1"   stop-color="#e6e6e6"/>
+                  </linearGradient>
+                  <filter id="ab-blur" x="-10%" y="-30%" width="120%" height="160%">
+                    <feGaussianBlur stdDeviation="3.2"/>
+                  </filter>
+                  <clipPath id="ab-clip"><rect x="14" y="14" width="817" height="225" rx="112.5"/></clipPath>
+                </defs>
+                <rect x="2" y="2" width="841" height="249" rx="124.5" fill="#1a1a1a" stroke="url(#ab-ring)" stroke-width="4"/>
+                <rect x="12" y="12" width="821" height="229" rx="114.5" fill="url(#ab-base)" stroke="#ececec" stroke-width="3"/>
+                <g clip-path="url(#ab-clip)" filter="url(#ab-blur)">
+                  <ellipse cx="185" cy="72" rx="118" ry="31" fill="#fff" transform="rotate(-3 185 72)"/>
+                  <ellipse cx="395" cy="66" rx="108" ry="19" fill="#bcbcbc" opacity=".85"/>
+                  <path d="M650 58 Q735 30 800 42 Q834 56 826 112 Q770 78 650 58Z" fill="#f6f6f6"/>
+                  <ellipse cx="118" cy="173" rx="52" ry="13" fill="#f0f0f0"/>
+                  <path d="M200 200 Q430 170 640 176 Q740 160 812 172 Q826 196 800 210 Q520 218 200 200Z" fill="#cfcfcf" opacity=".9"/>
+                  <path d="M640 176 Q740 158 812 170 Q824 192 800 204 Q710 200 640 190Z" fill="#f7f7f7"/>
+                  <ellipse cx="38" cy="108" rx="13" ry="48" fill="#f4f4f4"/>
+                  <ellipse cx="826" cy="108" rx="9" ry="40" fill="#efefef"/>
+                </g>
+              </svg>
+              <span class="btn-label">Let’s talk</span>
+            </span>
+          </a>
+        </section>
+
+        <figure class="portrait">
+          <img id="head" src="assets/head.png" width="1188" height="1324" alt="Chrome portrait of the designer">
+          <figcaption>Same human. Different reflection.</figcaption>
+        </figure>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ Work view ============ -->
+  <div class="work" id="work-view">
+    <div class="work-stage">
+
+      <header class="bar">
+        <a class="name" href="./" data-route="home">Dasi Michael Mauklo</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#about" data-route="about">About</a>
+          <a href="#work" data-route="work" aria-current="page">Work</a>
+          <a href="#contact" data-route="contact">Contact</a>
+        </nav>
+      </header>
+
+      <main class="work-main">
+        <p class="w-label">02 / Selected work</p>
+        <h1 class="w-headline"><span>Made to</span> <span>mean something.</span></h1>
+
+        <div class="w-intro">
+          <p class="w-lede">Thoughtful digital experiences.<br>Distinctive visual stories.<br>A few things I’ve been working on.</p>
+          <p class="w-count">03 Projects</p>
+          <p class="w-kind">Web · Visual design</p>
+        </div>
+
+        <article class="project" style="--y: 0; --card: #f5f2eb; --ip: 30">
+          <p class="p-no">01 / Featured project</p>
+          <p class="p-kind">Website · Digital safety</p>
+          <a class="p-card" href="#project-zevib" aria-label="ZeViB, a website for digital safety">
+            <img src="assets/work-zevib.jpg" width="1800" height="1108" alt="ZeViB website: “Your space. Your rules. Know the signs.”" loading="lazy">
+          </a>
+          <h2 class="p-title">ZeViB</h2>
+          <p class="p-desc">A safer digital world starts with awareness.</p>
+          <a class="p-link" href="#project-zevib">Explore project ↗</a>
+        </article>
+
+        <article class="project" style="--y: 1000; --card: #cfcce3; --ip: 25">
+          <p class="p-no">02 / Featured project</p>
+          <p class="p-kind">Website · Digital growth</p>
+          <a class="p-card" href="#project-beere" aria-label="Beere, a website for a digital growth partner">
+            <img src="assets/work-beere.jpg" width="1440" height="900" alt="Beere website: “Your Digital Growth Partners”" loading="lazy">
+          </a>
+          <h2 class="p-title">Beere</h2>
+          <p class="p-desc">Your digital growth partners.</p>
+          <a class="p-link" href="#project-beere">Explore project ↗</a>
+        </article>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ============ Contact view ============
+       Same idea as Work: its own layer, the 3D head is hidden while it shows. The form has no server behind it:
+       it opens the visitor's email app with the message filled in (see js/main.js). To change the address,
+       edit the mailto: link below. -->
+  <div class="contact" id="contact-view">
+    <div class="contact-stage">
+
+      <header class="bar">
+        <a class="name" href="./" data-route="home">Dasi Michael Mauklo</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#about" data-route="about">About</a>
+          <a href="#work" data-route="work">Work</a>
+          <a href="#contact" data-route="contact" aria-current="page">Contact</a>
+        </nav>
+      </header>
+
+      <main class="contact-main">
+        <p class="c-label">03 / Contact</p>
+        <h1 class="c-headline"><span>Let’s make</span> <span>something good.</span></h1>
+        <p class="c-lede">Have a project in mind, a question, or just want to say hello? Send a note and I’ll be in touch.</p>
+
+        <div class="c-details">
+          <div>
+            <p class="c-k">Email</p>
+            <a class="c-email" href="mailto:hello@example.com">hello@example.com</a>
+          </div>
+          <div>
+            <p class="c-k">Elsewhere</p>
+            <p class="c-social"><a href="#linkedin">LinkedIn ↗</a><a href="#dribbble">Dribbble ↗</a><a href="#instagram">Instagram ↗</a></p>
+          </div>
+        </div>
+
+        <form class="c-form" id="contact-form" action="#" autocomplete="on">
+          <div class="c-row">
+            <label class="c-field"><span>Name</span><input type="text" name="name" autocomplete="name" required placeholder="Your name"></label>
+            <label class="c-field"><span>Email</span><input type="email" name="email" autocomplete="email" required placeholder="you@company.com"></label>
+          </div>
+
+          <fieldset class="c-field c-type">
+            <legend>What’s it about?</legend>
+            <div class="c-chips">
+              <label><input type="radio" name="topic" value="Website" checked><span>Website</span></label>
+              <label><input type="radio" name="topic" value="Product design"><span>Product design</span></label>
+              <label><input type="radio" name="topic" value="Visual design"><span>Visual design</span></label>
+              <label><input type="radio" name="topic" value="Something else"><span>Something else</span></label>
+            </div>
+          </fieldset>
+
+          <label class="c-field"><span>Message</span><textarea name="message" rows="4" required placeholder="Tell me a little about it"></textarea></label>
+
+          <div class="c-actions">
+            <button class="c-send" type="submit">
+              <span class="btn-inner">
+              <svg class="btn-art" viewBox="0 0 845 253" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="cs-ring" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f4f4f4"/>
+                    <stop offset=".5" stop-color="#7a7a7a"/>
+                    <stop offset="1" stop-color="#f4f4f4"/>
+                  </linearGradient>
+                  <linearGradient id="cs-base" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0"   stop-color="#d4d4d4"/>
+                    <stop offset=".12" stop-color="#9c9c9c"/>
+                    <stop offset=".34" stop-color="#4b4b4b"/>
+                    <stop offset=".56" stop-color="#262626"/>
+                    <stop offset=".78" stop-color="#585858"/>
+                    <stop offset=".92" stop-color="#b4b4b4"/>
+                    <stop offset="1"   stop-color="#e6e6e6"/>
+                  </linearGradient>
+                  <filter id="cs-blur" x="-10%" y="-30%" width="120%" height="160%">
+                    <feGaussianBlur stdDeviation="3.2"/>
+                  </filter>
+                  <clipPath id="cs-clip"><rect x="14" y="14" width="817" height="225" rx="112.5"/></clipPath>
+                </defs>
+                <rect x="2" y="2" width="841" height="249" rx="124.5" fill="#1a1a1a" stroke="url(#cs-ring)" stroke-width="4"/>
+                <rect x="12" y="12" width="821" height="229" rx="114.5" fill="url(#cs-base)" stroke="#ececec" stroke-width="3"/>
+                <g clip-path="url(#cs-clip)" filter="url(#cs-blur)">
+                  <ellipse cx="185" cy="72" rx="118" ry="31" fill="#fff" transform="rotate(-3 185 72)"/>
+                  <ellipse cx="395" cy="66" rx="108" ry="19" fill="#bcbcbc" opacity=".85"/>
+                  <path d="M650 58 Q735 30 800 42 Q834 56 826 112 Q770 78 650 58Z" fill="#f6f6f6"/>
+                  <ellipse cx="118" cy="173" rx="52" ry="13" fill="#f0f0f0"/>
+                  <path d="M200 200 Q430 170 640 176 Q740 160 812 172 Q826 196 800 210 Q520 218 200 200Z" fill="#cfcfcf" opacity=".9"/>
+                  <path d="M640 176 Q740 158 812 170 Q824 192 800 204 Q710 200 640 190Z" fill="#f7f7f7"/>
+                  <ellipse cx="38" cy="108" rx="13" ry="48" fill="#f4f4f4"/>
+                  <ellipse cx="826" cy="108" rx="9" ry="40" fill="#efefef"/>
+                </g>
+              </svg>
+                <span class="btn-label">Send message</span>
+              </span>
+            </button>
+            <p class="c-status" id="contact-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </main>
+
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

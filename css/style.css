@@ -1,0 +1,208 @@
+/* ------------------------------------------------------------------
+   Hero — laid out on the 1728 x 1117 design frame (MacBook Pro 16").
+   --u is "one design unit in px"; js/main.js keeps it in sync on resize.
+   ------------------------------------------------------------------ */
+:root {
+  --u: min(100vw / 1728, 100vh / 1117);
+  --bg: #202020;
+  --ink: #fff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* The hero is a fixed full-viewport layer for both views: the 3D canvas inside it keeps running behind the
+   About page (the head is the same one). Width is 100vw like the About frame's --u, so the two always line up. */
+.hero {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 100vw;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg);
+  isolation: isolate;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1728 * var(--u));
+  height: calc(1117 * var(--u));
+  transform: translate(-50%, -50%);
+}
+
+/* ---- Typography ------------------------------------------------- */
+.title { position: absolute; inset: 0; font-weight: 400; }
+.title span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1;
+}
+/* sizes/tops measured from the PDF: Ultra 265.5 (baseline y 800.4), Inter Light 162.5 (baseline y 973.1) */
+.product {
+  top: calc(570.8 * var(--u));
+  font-family: "Ultra", "Alfa Slab One", Georgia, serif;
+  font-size: calc(265.5 * var(--u));
+}
+.designer {
+  top: calc(833.2 * var(--u));
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 300;
+  font-size: calc(162.5 * var(--u));
+}
+
+/* ---- Static fallbacks (same boxes the 3D layer uses) ------------- */
+.fb {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity .5s ease;
+}
+.fb-head   { left: calc(535.5 * var(--u)); top: calc(190.8 * var(--u)); width: calc(660.9 * var(--u)); }
+.hero.is-3d .fb { opacity: 0; }
+
+/* ---- 3D layer ---------------------------------------------------- */
+#gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.hero.is-3d #gl { opacity: 1; }
+
+/* ---- Chrome pill button ------------------------------------------ */
+.pill {
+  --pw: max(calc(217 * var(--u)), 108px);
+  --ph: max(calc(65 * var(--u)), 40px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--pw);
+  height: var(--ph);
+  margin: calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2);
+  /* parked at its resting spot until main.js takes over */
+  transform: translate3d(50vw,
+                         calc(50svh + (1008 - 558.5) * var(--u) + max(20px, 22 * var(--u)) + max(32.5 * var(--u), 20px)), 0);
+  display: block;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 999px;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 3;
+  outline: none;
+}
+.pill-inner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  transition: transform .35s cubic-bezier(.2, .9, .3, 1.3), filter .35s ease;
+  filter: drop-shadow(0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .45));
+}
+.pill:hover .pill-inner,
+.pill:focus-visible .pill-inner { transform: scale(1.07); filter: drop-shadow(0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, .55)) brightness(1.08); }
+.pill:active .pill-inner { transform: scale(.97); }
+.pill:focus-visible .pill-inner { outline: 2px solid #fff; outline-offset: 4px; }
+
+.pill-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pill-sheen {
+  position: absolute;
+  inset: 4%;
+  border-radius: 999px;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .85) 50%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: calc(var(--sheen, .5) * 100%) 0;
+  opacity: .7;
+}
+.pill-label {
+  position: relative;
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: max(13px, calc(17 * var(--u)));
+  letter-spacing: .01em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+  user-select: none;
+}
+
+/* ---- Home -> About transition: the title words, cloned so they can move + retype ---- */
+.xfer-line {
+  position: fixed;               /* no z-index: sits in the hero before the canvas, so the 3D head draws over it */
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+  pointer-events: none;
+}
+.xfer-caret {
+  display: none;
+  width: .055em;
+  height: .72em;
+  margin-left: .05em;
+  background: currentColor;
+  transform: translateY(.02em);
+  animation: caret-blink .8s steps(1, end) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* entrance reveal: each piece rises and fades in, staggered by --i (set by reveal() in main.js).
+   Uses the standalone `translate` property so it never fights an element's own `transform`. */
+.rv {
+  animation: rise .9s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 60ms);
+}
+.headline span.rv, .w-headline span.rv, .product.rv, .designer.rv { --rise: .3em; }
+@keyframes rise { from { opacity: 0; translate: 0 var(--rise, 28px); } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .rv { animation: none; } }
+
+/* radial pixel transition overlay: one full-viewport canvas drawn by pixelTo() in main.js */
+.px-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .px-overlay { display: none; } }
+/* crossfades between views that share no element (Work <-> About / Home), driven by main.js */
+.fade-out { opacity: 0; transition: opacity .3s ease; }
+.fade-in  { animation: view-in .45s ease both; }
+@keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-aspect-ratio: 9/10) {
+  :root { --u: calc(100vw / 1400); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gl, .fb, .pill-inner { transition: none; }
+}

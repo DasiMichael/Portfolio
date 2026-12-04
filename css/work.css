@@ -1,0 +1,165 @@
+/* ------------------------------------------------------------------
+   Work page — "Made to mean something." (from `work section.pdf`)
+   Laid out on a 1728 x 2552 design frame (desktop); --u = viewport width / 1728, like the About frame.
+   Positions are the measured ink boxes of the PDF, turned into CSS box tops (see README). Below 1100px
+   it becomes a stacked flow. Lives in index.html as #work-view; main.js shows it with html.is-work.
+   ------------------------------------------------------------------ */
+.work {
+  --tag: #b0b0b8;
+  display: none;
+  position: relative;
+  z-index: 1;
+}
+html.is-work .work { display: block; }
+html.is-work .hero { visibility: hidden; }          /* the 3D layer has nothing to do here */
+
+.work-stage {
+  --u: calc(100vw / 1728);
+  position: relative;
+  width: 100%;
+  height: calc(2552 * var(--u));
+}
+.work-main, .w-intro, .project { display: contents; }
+
+.w-label, .w-headline, .w-lede, .w-count, .w-kind,
+.p-no, .p-kind, .p-card, .p-title, .p-desc, .p-link { position: absolute; }
+
+/* small caps-style labels */
+.w-label, .w-count, .w-kind, .p-no, .p-kind {
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--tag);
+  white-space: nowrap;
+}
+.w-label { left: calc(96 * var(--u)); top: calc(198.42 * var(--u)); font-size: calc(15.1 * var(--u)); line-height: calc(22 * var(--u)); }
+
+.w-headline {
+  left: calc(96 * var(--u));
+  top: calc(243.96 * var(--u));
+  font-family: "Ultra", "Alfa Slab One", Georgia, serif;
+  font-weight: 400;
+  font-size: calc(88.6 * var(--u));
+  line-height: calc(98.7 * var(--u));
+  white-space: nowrap;
+}
+.w-headline span { display: block; }
+
+.w-lede {
+  left: calc(1120 * var(--u));
+  top: calc(250.35 * var(--u));
+  width: calc(512 * var(--u));
+  font-size: calc(23.83 * var(--u));
+  line-height: calc(35 * var(--u));
+  font-weight: 400;
+  white-space: nowrap;
+}
+.w-count, .w-kind, .p-no, .p-kind { font-size: calc(13.3 * var(--u)); line-height: calc(20 * var(--u)); }
+.w-count { left: calc(1120 * var(--u)); top: calc(387.19 * var(--u)); }
+.w-kind  { left: calc(1120 * var(--u)); width: calc(512 * var(--u)); text-align: right; top: calc(387.19 * var(--u)); }
+
+/* projects: the second one is the first, 1000 units lower (--y) */
+.p-no   { left: calc(96 * var(--u)); top: calc((551.69 + var(--y)) * var(--u)); }
+.p-kind { left: calc(1120 * var(--u)); width: calc(512 * var(--u)); text-align: right; top: calc((551.69 + var(--y)) * var(--u)); }
+
+.p-card {
+  left: calc(96 * var(--u));
+  top: calc((596 + var(--y)) * var(--u));
+  width: calc(1536 * var(--u));
+  height: calc(690 * var(--u));
+  display: block;
+  background: var(--card);
+  outline-offset: calc(6 * var(--u));
+}
+.p-card:focus-visible { outline: 2px solid #fff; }
+.p-card img {
+  position: absolute;
+  left: calc(352 * var(--u));
+  top: calc(var(--ip) * var(--u));
+  width: calc(1024 * var(--u));
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  box-shadow: 0 calc(26 * var(--u)) calc(30 * var(--u)) calc(-26 * var(--u)) rgba(0, 0, 0, .29);   /* measured: a soft shadow below only */
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s ease;
+}
+.p-card:hover img, .p-card:focus-visible img {
+  transform: translateY(calc(-8 * var(--u)));
+  box-shadow: 0 calc(34 * var(--u)) calc(38 * var(--u)) calc(-26 * var(--u)) rgba(0, 0, 0, .34);
+}
+
+.p-title {
+  left: calc(96 * var(--u));
+  top: calc((1316.29 + var(--y)) * var(--u));
+  font-size: calc(42.5 * var(--u));
+  line-height: calc(50 * var(--u));
+  font-weight: 400;
+}
+.p-desc {
+  left: calc(96 * var(--u));
+  top: calc((1379.41 + var(--y)) * var(--u));
+  font-size: calc(22 * var(--u));
+  line-height: calc(32 * var(--u));
+  color: var(--tag);
+  white-space: nowrap;
+}
+.p-link {
+  left: calc(1120 * var(--u));
+  width: calc(512 * var(--u));
+  text-align: right;
+  top: calc((1310.42 + var(--y)) * var(--u));
+  font-size: calc(19.3 * var(--u));
+  line-height: calc(28 * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: .2em;
+  transition: text-decoration-color .25s ease;
+}
+.p-link:hover, .p-link:focus-visible { text-decoration-color: currentColor; }
+
+/* ================================================================
+   Narrower than 1100px: stacked flow
+   ================================================================ */
+@media (max-width: 1099px) {
+  .work-stage {
+    --u: 1px;
+    height: auto;
+    padding: 28px clamp(20px, 6vw, 56px) 72px;
+    width: min(760px, 100vw);                                     /* centred on the viewport width, like About */
+    margin: 0 0 0 calc((100vw - min(760px, 100vw)) / 2);
+  }
+  .work-main { display: block; }
+  .w-label, .w-headline, .w-lede, .w-count, .w-kind,
+  .p-no, .p-kind, .p-card, .p-title, .p-desc, .p-link { position: static; width: auto; }
+
+  .w-label { font-size: 13px; line-height: 1.4; }
+  /* "mean something." is 10.8em wide */
+  .w-headline { font-size: min(76px, calc((100vw - 2 * clamp(20px, 6vw, 56px)) / 11)); line-height: 1.12; margin: 18px 0 clamp(26px, 5vw, 40px); }
+  .w-intro { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; row-gap: 14px; }
+  .w-lede { grid-column: 1 / -1; font-size: clamp(19px, 4vw, 24px); line-height: 1.45; white-space: normal; }
+  .w-count, .w-kind { font-size: 12px; line-height: 1.4; text-align: left; }
+  .w-kind { text-align: right; }
+
+  .project {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "no kind" "card card" "title link" "desc desc";
+    column-gap: 16px;
+    margin-top: clamp(48px, 9vw, 72px);
+    align-items: baseline;
+  }
+  .p-no { grid-area: no; } .p-kind { grid-area: kind; text-align: right; }
+  .p-no, .p-kind { font-size: 12px; line-height: 1.4; white-space: normal; }
+  .p-card { grid-area: card; margin: 14px 0 22px; padding: 7% 6% 9%; height: auto; position: relative; left: auto; top: auto; }
+  .p-card img { position: static; width: 100%; box-shadow: 0 14px 16px -14px rgba(0, 0, 0, .3); }
+  .p-title { grid-area: title; font-size: clamp(30px, 6.4vw, 40px); line-height: 1.2; }
+  .p-link { grid-area: link; font-size: 15px; line-height: 1.4; }
+  .p-desc { grid-area: desc; font-size: clamp(16px, 3.2vw, 20px); line-height: 1.45; margin-top: 8px; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-card img, .p-link { transition: none; }
+}
