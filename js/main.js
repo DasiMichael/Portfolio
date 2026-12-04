@@ -941,7 +941,7 @@ function fadeTo(target) {
     if (headIn) { hero.classList.add('fade-in'); xf.timer = setTimeout(() => hero.classList.remove('fade-in'), 500); }
     revealIn(target);
     if (want !== xf.mode) go(want);
-  }, 320);
+  }, 420);                                                  // the .3s fade (css .fade-out) is over, with room to spare, before the new page appears
 }
 
 // Inner pages (About / Work / Contact) -> each other: the same kind of morph as Home <-> About. The old headline's two

@@ -211,6 +211,7 @@ body::before {
 .mh { visibility: hidden !important; }
 .mo { opacity: 0 !important; transition: opacity .25s ease-out; }
 html.xf-inner .hero { visibility: visible !important; }
+html.xf-inner #gl { transition: none; }                  /* the head's opacity is driven frame by frame during the morph */
 html.xf-inner .hero .stage, html.xf-inner .hero .pill { visibility: hidden !important; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .mo { transition: none; } }/* crossfades between views that share no element (Work <-> About / Home), driven by main.js */
 .fade-out { opacity: 0; transition: opacity .3s ease; }
