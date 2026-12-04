@@ -17,6 +17,7 @@ const CFG = {
   pillOmega: 4.5,         // button glide speed (critically damped: no bounce; lower = lazier)
   fov: 20,
 };
+const DRAG = { yaw: THREE.MathUtils.degToRad(30), pitch: THREE.MathUtils.degToRad(19) };   // touch-drag range (the mouse tilt is maxYaw / maxPitch)
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STILL = new URLSearchParams(location.search).has('still');
@@ -130,6 +131,7 @@ function placeHead() {
   headMat.uniforms.uSize.value.set(wpx, hpx);
   headMat.uniforms.uDisp.value = wpx * CFG.relief;
   headGroup.userData.center = c;
+  headGroup.userData.size = { w: wpx, h: hpx };
 }
 
 /* ---------- head: depth relief generated from the PNG's silhouette ---------- */
@@ -460,6 +462,37 @@ window.addEventListener('pointermove', (e) => {
   pointer.y = e.clientY - r.top;
   pointer.active = true;
 }, { passive: true });
+// Touch screens: there is no hover, so the head is a trackball instead. Put a finger on it and drag (in a circle, if you
+// like) and it turns to follow, a lot further than the mouse tilt, while staying exactly where it is. Let go and it eases
+// back. A touch that starts on the head doesn't scroll the page; anywhere else it still does.
+const headDrag = { on: false, x: 0, y: 0 };
+function overHead(x, y) {                                       // x, y in hero px
+  if (!headMat || noHead(xf.mode) || xf.active) return false;
+  const c = headGroup.userData.center, sz = headGroup.userData.size;
+  if (!c || !sz) return false;
+  const wx = x - view.w / 2, wy = view.h / 2 - y;
+  return ((wx - c.x) / (sz.w * 0.6)) ** 2 + ((wy - c.y) / (sz.h * 0.6)) ** 2 <= 1;
+}
+function dragAt(touch) {
+  const r = hero.getBoundingClientRect();
+  headDrag.x = touch.clientX - r.left; headDrag.y = touch.clientY - r.top;
+}
+window.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1 || e.target.closest('a, button, input, textarea, select')) return;
+  const r = hero.getBoundingClientRect(), t = e.touches[0];
+  if (!overHead(t.clientX - r.left, t.clientY - r.top)) return;
+  headDrag.on = true; dragAt(t);
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+window.addEventListener('touchmove', (e) => {
+  if (!headDrag.on) return;
+  dragAt(e.touches[0]);
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+const dragEnd = () => { headDrag.on = false; };
+window.addEventListener('touchend', dragEnd);
+window.addEventListener('touchcancel', dragEnd);
+
 const release = () => { pointer.active = false; };
 document.documentElement.addEventListener('mouseleave', release);
 window.addEventListener('blur', release);
@@ -516,6 +549,15 @@ function updateHead(dt) {
   let yaw, pitch, roll, gx = 0, gy = 0;
   if (xf.active) {
     yaw = pitch = 0;                                // squares up to the camera as it settles into the About page
+  } else if (headDrag.on) {
+    // finger on the head: turn toward it, measured against the head's own size so a small circle swings it all the way round
+    const sz = headGroup.userData.size;
+    const nx = (headDrag.x - view.w / 2 - c.x) / (sz.w * 0.5);
+    const ny = (c.y - (view.h / 2 - headDrag.y)) / (sz.h * 0.5);
+    const k = reduceMotion ? 0.35 : 1;
+    yaw   = DRAG.yaw   * Math.tanh(nx * 1.15) * k;
+    pitch = DRAG.pitch * Math.tanh(ny * 1.15) * k;
+    gx = Math.tanh(nx * 1.8) * k; gy = -Math.tanh(ny * 1.8) * k;
   } else if (pointer.active) {
     // pointer (screen px) -> world px relative to the face centre
     const wx = pointer.x - view.w / 2, wy = view.h / 2 - pointer.y;
