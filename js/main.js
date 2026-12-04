@@ -37,6 +37,8 @@ const pill   = document.getElementById('pill');
 const root   = document.documentElement;
 const aboutEl  = document.getElementById('about-view');
 const headSlot = document.getElementById('head');          // the About portrait <img>: the head's footprint on that page
+const footSlot = document.getElementById('contact-head');  // the Contact footer's avatar <img>: the head's footprint there
+const slotOf = (mode) => (mode === 'about' ? headSlot : mode === 'contact' ? footSlot : null);   // pages the live head sits in
 
 const workEl = document.getElementById('work-view');
 const contactEl = document.getElementById('contact-view');
@@ -56,7 +58,7 @@ const view = { w: 1, h: 1, s: 1 };   // s = px per design unit
 // to the About portrait's box (kT = size ratio, cx/cy = centre). While the About view is showing (e = 1) the box
 // is re-read from the <img> slot every frame, so the head simply sits in the page and scrolls with it.
 const xf = { active: false, dir: 'in', mode: root.classList.contains('is-about') ? 'about' : root.classList.contains('is-work') ? 'work' : root.classList.contains('is-contact') ? 'contact' : 'home', e: 0, kT: 1, cx: 0, cy: 0, t0: 0, lines: [], timer: 0 };
-if (xf.mode === 'about') xf.e = 1;
+if (slotOf(xf.mode)) xf.e = 1;
 if (xf.mode !== 'home') document.title = TITLES[xf.mode];
 
 function layout() {
@@ -71,12 +73,12 @@ function layout() {
   camera.aspect = w / h;
   camera.position.z = (h / 2) / Math.tan(THREE.MathUtils.degToRad(CFG.fov / 2));
   camera.updateProjectionMatrix();
-  if (xf.mode === 'about' && !xf.active) trackAbout(); else placeHead();
+  if (slotOf(xf.mode) && !xf.active) trackAbout(); else placeHead();
 }
 
-// About view: put the head exactly on the portrait slot (viewport coords == world coords, hero is fixed at 0,0)
+// About / Contact: put the head exactly on that page's slot (viewport coords == world coords, hero is fixed at 0,0)
 function trackAbout() {
-  const r = headSlot.getBoundingClientRect();
+  const r = (slotOf(xf.mode) || headSlot).getBoundingClientRect();
   xf.kT = r.width / (HEAD.w * view.s);
   xf.cx = r.left + r.width / 2 - view.w / 2;
   xf.cy = view.h / 2 - (r.top + r.height / 2);
@@ -478,7 +480,7 @@ function dragAt(touch) {
   headDrag.x = touch.clientX - r.left; headDrag.y = touch.clientY - r.top;
 }
 window.addEventListener('touchstart', (e) => {
-  if (e.touches.length !== 1 || e.target.closest('a, button, input, textarea, select')) return;
+  if (root.classList.contains('menu-open') || e.touches.length !== 1 || e.target.closest('a, button, input, textarea, select')) return;
   const r = hero.getBoundingClientRect(), t = e.touches[0];
   if (!overHead(t.clientX - r.left, t.clientY - r.top)) return;
   headDrag.on = true; dragAt(t);
@@ -891,25 +893,25 @@ function showRoute(target) {
   xf.active = false;
   hero.querySelectorAll('.product, .designer').forEach((n) => { n.style.visibility = ''; });
   pill.style.transition = ''; pill.style.opacity = ''; pill.style.pointerEvents = '';
-  xf.mode = target; xf.e = target === 'about' ? 1 : 0;
+  xf.mode = target; xf.e = slotOf(target) ? 1 : 0;
   root.classList.toggle('is-about', target === 'about');
   root.classList.toggle('is-work', target === 'work');
   root.classList.toggle('is-contact', target === 'contact');
   document.title = TITLES[target];
   if (target !== 'home') window.scrollTo(0, 0);
-  if (headMat) { if (target === 'about') trackAbout(); else placeHead(); }
+  if (headMat) { if (slotOf(target)) trackAbout(); else placeHead(); }
 }
 
 // Entrance reveal: what is on screen rises into place, one piece after another (css: .rv). `skip` leaves out
 // pieces something else is already carrying (the transition's typed headline).
 const VIEW_EL = { home: hero, about: aboutEl, work: workEl, contact: contactEl };
-// Work and Contact have no 3D head: the hero layer is hidden (and stops drawing) while they show
-const noHead = (m) => m === 'work' || m === 'contact';
+// Work has no 3D head: the hero layer is hidden (and stops drawing) while it shows
+const noHead = (m) => m === 'work';
 const REVEAL = {
   home:  '.product, .designer, .pill',
   about: '.bar a, .headline span, .lede, .body, .btn, .portrait figcaption',
   work:  '.bar a, .w-label, .w-headline span, .w-lede, .w-count, .w-kind, .p-no, .p-kind, .p-card',
-  contact: '.bar a, .c-label, .c-headline span, .c-lede, .c-details > div, .c-form .c-row, .c-form .c-type, .c-form > .c-field, .c-form .c-actions',
+  contact: '.bar a, .c-label, .c-headline span, .c-lede, .c-details > div, .c-foot > *',
 };
 function revealIn(target, skip) {
   if (reduceMotion) return;
@@ -929,8 +931,8 @@ function revealIn(target, skip) {
 function fadeTo(target) {
   const from = xf.mode;
   const outs = [VIEW_EL[from]];
-  if (noHead(target) && from !== 'home') outs.push(hero);        // the head belongs to the hero layer
-  const headIn = (noHead(from) && target !== 'home') || target === 'home';
+  if ((noHead(target) && from !== 'home') || (from === 'contact' && target === 'home')) outs.push(hero);   // the head belongs to the hero layer
+  const headIn = target === 'home' || (!noHead(target) && (noHead(from) || from === 'home'));
   xf.active = true; xf.dir = 'fade';
   outs.forEach((el) => el.classList.add('fade-out'));
   xf.timer = setTimeout(() => {
@@ -1035,31 +1037,9 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('popstate', () => go(routeOf()));
 
-/* ------------------------------------------------------------------
-   Contact form. There is no server: submitting opens the visitor's email app with the message written out
-   (to the address in the page's mailto: link). Swap this handler for a fetch() to a form service if you want
-   messages delivered without the visitor's mail client.
-   ------------------------------------------------------------------ */
-const contactForm = document.getElementById('contact-form');
-if (contactForm) {
-  const status = document.getElementById('contact-status');
-  const mailLink = contactEl.querySelector('.c-email');
-  contactForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const d = new FormData(contactForm);
-    const to = mailLink.getAttribute('href').replace(/^mailto:/, '');
-    const subject = `${d.get('topic')} enquiry from ${String(d.get('name')).trim()}`;
-    const body = `${String(d.get('message')).trim()}\n\n${String(d.get('name')).trim()}\n${String(d.get('email')).trim()}`;
-    status.className = 'c-status ok';
-    status.textContent = 'Opening your email app… ';
-    const a = document.createElement('a');
-    a.href = mailLink.getAttribute('href');
-    a.textContent = `or write to ${to}`;
-    status.appendChild(a);
-    location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  });
-  contactForm.addEventListener('input', () => { status.textContent = ''; status.className = 'c-status'; });
-}
+const yr = document.getElementById('c-year');
+if (yr) yr.textContent = new Date().getFullYear();
+
 /* ------------------------------------------------------------------
    Boot
    ------------------------------------------------------------------ */
@@ -1099,9 +1079,9 @@ async function boot() {
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 1 / 30);
     last = now; time += dt;
-    if (noHead(xf.mode) && !xf.active) return;              // Work / Contact: the 3D layer is hidden, so don't draw it
+    if (noHead(xf.mode) && !xf.active) return;              // Work: the 3D layer is hidden, so don't draw it
     if (xf.active && xf.dir !== 'fade') stepTransition(now);
-    else if (xf.mode === 'about') trackAbout();
+    else if (slotOf(xf.mode)) trackAbout();
     updateHead(dt);
     updatePill(dt);
     renderer.render(scene, camera);

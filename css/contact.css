@@ -1,30 +1,34 @@
 /* ------------------------------------------------------------------
    Contact page — "Let's make something good."
-   Same system as About / Work: a 1728 x 880 design frame on desktop (--u = viewport width / 1728), a stacked flow under
-   1100px. Left column: headline, intro, email + links. Right column: the form. Lives in index.html as #contact-view;
-   main.js shows it with html.is-contact (the 3D layer is hidden, like Work).
+   Same system as About / Work: a 1728 x 960 design frame on desktop (--u = viewport width / 1728), a stacked flow under
+   1100px. Headline on the left, the intro and the email / links on the right (like Work), and a centred footer that is
+   part of the page, not a section of its own: the live 3D head sits on its avatar <img> the way it does on About.
+   Lives in index.html as #contact-view; main.js shows it with html.is-contact.
    ------------------------------------------------------------------ */
 .contact {
   --tag: #b0b0b8;
-  --rule: rgba(255, 255, 255, .24);
   display: none;
   position: relative;
   z-index: 1;
 }
 html.is-contact .contact { display: block; }
-html.is-contact .hero { visibility: hidden; }
+html.is-contact .hero .stage, html.is-contact .hero .pill { visibility: hidden; pointer-events: none; }   /* only the 3D head stays */
+
+/* the head takes the footer avatar's place; the <img> stays as its footprint and as the no-WebGL fallback */
+html.is-3d #contact-head { opacity: 0; transition: opacity 0s linear .7s; }
 
 .contact-stage {
   --u: calc(100vw / 1728);
   position: relative;
   width: 100%;
-  height: calc(880 * var(--u));
+  height: calc(960 * var(--u));
 }
-.contact-stage > header, .contact-main, .c-details > div { display: contents; }
+/* (the header's display is set in about.css, shared by all three pages, so don't override it here) */
+.contact-main, .c-details > div { display: contents; }
 
-.c-label, .c-headline, .c-lede, .c-details, .c-form { position: absolute; }
+.c-label, .c-headline, .c-lede, .c-details, .c-foot { position: absolute; }
 
-.c-label, .c-k, .c-field > span, .c-type legend {
+.c-label, .c-k, .c-foot-role {
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: .03em;
@@ -44,21 +48,20 @@ html.is-contact .hero { visibility: hidden; }
 }
 .c-headline span { display: block; }
 
+/* right column, in the same place as the Work page's intro */
 .c-lede {
-  left: calc(96 * var(--u));
-  top: calc(481 * var(--u));
-  width: calc(560 * var(--u));
+  left: calc(1120 * var(--u));
+  top: calc(250.35 * var(--u));
+  width: calc(512 * var(--u));
   font-size: calc(23.83 * var(--u));
   line-height: calc(35 * var(--u));
 }
-
-/* email + links */
 .c-details {
-  left: calc(96 * var(--u));
-  top: calc(622 * var(--u));
-  width: calc(640 * var(--u));
+  left: calc(1120 * var(--u));
+  top: calc(420 * var(--u));
+  width: calc(512 * var(--u));
 }
-.c-k, .c-details .c-k { font-size: calc(13.3 * var(--u)); line-height: calc(20 * var(--u)); }
+.c-k { font-size: calc(13.3 * var(--u)); line-height: calc(20 * var(--u)); }
 .c-details > div { display: block; }
 .c-details > div + div { margin-top: calc(34 * var(--u)); }
 .c-email, .c-social a {
@@ -72,85 +75,24 @@ html.is-contact .hero { visibility: hidden; }
 .c-email { display: inline-block; margin-top: calc(8 * var(--u)); font-size: calc(36 * var(--u)); line-height: calc(46 * var(--u)); }
 .c-social { display: flex; gap: calc(30 * var(--u)); margin-top: calc(8 * var(--u)); font-size: calc(19.3 * var(--u)); line-height: calc(28 * var(--u)); font-weight: 500; }
 
-/* form */
-.c-form {
-  left: calc(1072 * var(--u));
-  top: calc(244 * var(--u));
-  width: calc(560 * var(--u));
+/* centred footer with the avatar */
+.c-foot {
+  left: 50%;
+  top: calc(552 * var(--u));
+  width: calc(420 * var(--u));
+  transform: translateX(-50%);
+  text-align: center;
 }
-.c-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(32 * var(--u)); }
-.c-field { display: block; margin: 0 0 calc(30 * var(--u)); min-width: 0; border: 0; }
-.c-field > span, .c-type legend { display: block; padding: 0; margin-bottom: calc(6 * var(--u)); font-size: max(11px, calc(13.3 * var(--u))); line-height: 1.5; }
-
-.c-field input[type="text"], .c-field input[type="email"], .c-field textarea {
+.c-foot img {
   display: block;
-  width: 100%;
-  font: inherit;
-  font-size: max(16px, calc(22 * var(--u)));
-  line-height: 1.4;
-  color: #fff;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  border-radius: 0;
-  padding: calc(10 * var(--u)) 0 calc(14 * var(--u));
-  outline: none;
-  transition: border-color .25s ease, box-shadow .25s ease;
+  width: calc(280 * var(--u));
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-drag: none;
 }
-.c-field textarea { resize: none; height: max(112px, calc(132 * var(--u))); }
-.c-field input::placeholder, .c-field textarea::placeholder { color: #6f6f76; opacity: 1; }
-.c-field input:hover, .c-field textarea:hover { border-bottom-color: rgba(255, 255, 255, .5); }
-.c-field input:focus, .c-field textarea:focus { border-bottom-color: #fff; box-shadow: 0 1px 0 #fff; }
-.c-field input:-webkit-autofill { -webkit-text-fill-color: #fff; transition: background-color 9999s ease; }
-
-/* topic chips (radio buttons) */
-.c-chips { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); padding-top: calc(4 * var(--u)); }
-.c-chips label { position: relative; display: block; cursor: pointer; }
-.c-chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.c-chips span {
-  display: block;
-  padding: max(7px, calc(8 * var(--u))) max(12px, calc(16 * var(--u)));
-  font-size: max(13px, calc(15.5 * var(--u)));
-  line-height: 1.3;
-  color: #d9d9de;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
-}
-.c-chips label:hover span { border-color: rgba(255, 255, 255, .6); }
-.c-chips input:checked + span { background: #fff; color: #202020; border-color: #fff; }
-.c-chips input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
-
-/* send button (same chrome pill as the home page's, via --hu) + status line */
-.c-actions { display: flex; align-items: center; gap: calc(26 * var(--u)); margin-top: calc(6 * var(--u)); }
-.c-send {
-  --bw: max(calc(217 * var(--hu)), 108px);
-  --bh: max(calc(65 * var(--hu)), 40px);
-  position: relative;
-  flex: none;
-  width: var(--bw);
-  height: var(--bh);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  font: inherit;
-  border-radius: 999px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.c-send:hover .btn-inner, .c-send:focus-visible .btn-inner { transform: scale(1.05); filter: drop-shadow(0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, .55)) brightness(1.08); }
-.c-send:active .btn-inner { transform: scale(.98); }
-.c-send:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.c-send:disabled { cursor: default; opacity: .6; }
-.c-status {
-  min-height: 1.5em;
-  font-size: max(13px, calc(16.5 * var(--u)));
-  line-height: 1.5;
-  color: var(--tag);
-}
-.c-status a { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
-.c-status.ok { color: #fff; }
+.c-foot-role { margin-top: calc(18 * var(--u)); font-size: max(11px, calc(13.3 * var(--u))); line-height: calc(20 * var(--u)); }
+.c-foot-copy { margin-top: calc(6 * var(--u)); font-size: max(11px, calc(14 * var(--u))); line-height: calc(22 * var(--u)); color: #8d8d95; }
 
 /* ================================================================
    Narrower than 1100px: stacked flow
@@ -159,36 +101,30 @@ html.is-contact .hero { visibility: hidden; }
   .contact-stage {
     --u: 1px;
     height: auto;
-    padding: 28px clamp(20px, 6vw, 56px) 72px;
+    padding: 28px clamp(20px, 6vw, 56px) 56px;
     width: min(760px, 100vw);                                     /* centred on the viewport width, like About / Work */
     margin: 0 0 0 calc((100vw - min(760px, 100vw)) / 2);
   }
   .contact-main { display: block; }
-  .c-label, .c-headline, .c-lede, .c-details, .c-form { position: static; width: auto; }
+  .c-label, .c-headline, .c-lede, .c-details, .c-foot { position: static; width: auto; }
 
   .c-label { font-size: 13px; line-height: 1.4; }
   /* "something good." is 10.8em wide */
   .c-headline { font-size: min(76px, calc((100vw - 2 * clamp(20px, 6vw, 56px)) / 11)); line-height: 1.12; margin: 18px 0 clamp(22px, 4vw, 32px); }
   .c-lede { font-size: clamp(19px, 4vw, 24px); line-height: 1.45; }
 
-  .c-form { margin-top: clamp(36px, 7vw, 52px); }
-  .c-row { grid-template-columns: 1fr; }
-  .c-field { margin-bottom: 26px; }
-  .c-field > span, .c-type legend { font-size: 12px; margin-bottom: 4px; }
-  .c-field textarea { height: 120px; }
-  .c-chips { gap: 8px; }
-  .c-chips span { padding: 8px 15px; font-size: 14px; }
-  .c-send { --bw: 156px; --bh: 48px; }                            /* room for the longer label */
-  .c-actions { flex-wrap: wrap; gap: 14px 20px; margin-top: 4px; }
-  .c-status { font-size: 14px; }
-
-  .c-details { margin-top: clamp(40px, 8vw, 60px); }
+  .c-details { margin-top: clamp(32px, 7vw, 48px); }
   .c-k { font-size: 12px; line-height: 1.4; }
   .c-details > div + div { margin-top: 26px; }
   .c-email { font-size: clamp(22px, 5.4vw, 30px); line-height: 1.3; margin-top: 6px; overflow-wrap: anywhere; }
   .c-social { gap: 22px; flex-wrap: wrap; font-size: 16px; line-height: 1.4; margin-top: 6px; }
+
+  .c-foot { transform: none; margin-top: clamp(56px, 12vw, 88px); }
+  .c-foot img { width: min(62%, 270px); }
+  .c-foot-role { margin-top: 14px; font-size: 11px; line-height: 1.6; }
+  .c-foot-copy { margin-top: 4px; font-size: 12px; line-height: 1.6; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .c-field input, .c-field textarea, .c-chips span, .c-email, .c-social a { transition: none; }
+  .c-email, .c-social a { transition: none; }
 }
