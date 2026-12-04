@@ -85,7 +85,7 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
 }
 .d-cover img {
   position: absolute;
-  left: calc(352 * var(--u));
+  left: calc(256 * var(--u));
   top: calc(var(--ip) * var(--u));
   width: calc(1024 * var(--u));
   height: auto;
@@ -144,6 +144,37 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
   transform-origin: var(--zx, 50%) var(--zy, 50%);
   scale: var(--zs, 1.8);
 }
+
+/* a tall design (a whole page, top to bottom) scrolls inside its frame; detail slices keep their own proportions */
+.d-scroll { position: relative; }
+.d-scroll-in {
+  height: calc(820 * var(--u));
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  background: #fff;
+  box-shadow: 0 calc(30 * var(--u)) calc(40 * var(--u)) calc(-30 * var(--u)) rgba(0, 0, 0, .34);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, .35) transparent;
+}
+.d-scroll-in:focus-visible { outline: 2px solid #fff; outline-offset: calc(6 * var(--u)); }
+.d-scroll .d-scroll-in img { box-shadow: none; }
+.d-hint {
+  position: absolute;
+  right: calc(128 * var(--u));
+  bottom: calc(124 * var(--u));
+  padding: calc(9 * var(--u)) calc(18 * var(--u));
+  border-radius: 999px;
+  background: rgba(16, 16, 20, .82);
+  color: #fff;
+  font-size: max(11px, calc(14 * var(--u)));
+  line-height: 1.4;
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+.d-scroll.is-scrolled .d-hint { opacity: 0; }
+.d-crop.d-shot { aspect-ratio: var(--ar); }
+.d-crop.d-shot img { position: static; height: auto; scale: none; }
+html.sr-fx .d-full.d-scroll.sr img { scale: 1; transition: none; }
 
 /* next project */
 .d-next {
@@ -226,6 +257,9 @@ html.sr-fx .d-cover.sr.sr-in img, html.sr-fx .d-full.sr.sr-in img { scale: 1; }
   .d-full { padding: 7% 6% 9%; }
   .d-crops { grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
   .d-crop, .d-crop.wide { aspect-ratio: 4 / 3; }
+  .d-crop.d-shot, .d-crop.d-shot.wide { aspect-ratio: var(--ar); }
+  .d-scroll-in { height: min(72vh, 560px); }
+  .d-hint { right: calc(6% + 12px); bottom: calc(9% + 12px); }
 
   .d-next { flex-wrap: wrap; gap: 6px 16px; margin-top: clamp(72px, 15vw, 110px); padding: 32px 0 36px; }
   .d-next-k { flex: 1 0 100%; font-size: 12px; }

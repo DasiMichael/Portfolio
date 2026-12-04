@@ -43,8 +43,16 @@ export function renderProject(slug) {
 
       <section class="d-wide">
         <h2 class="d-h sr">The full design</h2>
-        <figure class="d-full sr" style="--card: ${p.card}">${img('loading="lazy"')}</figure>
-        <div class="d-crops">${p.crops.map((c, n) => `
+        ${p.full ? `
+        <figure class="d-full d-scroll sr" style="--card: ${p.card}">
+          <div class="d-scroll-in" tabindex="0" role="region" aria-label="${esc(p.title)}: the full design, scrollable">
+            <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy">
+          </div>
+          <figcaption class="d-hint" aria-hidden="true">Scroll inside to see the whole design ↓</figcaption>
+        </figure>` : `
+        <figure class="d-full sr" style="--card: ${p.card}">${img('loading="lazy"')}</figure>`}
+        <div class="d-crops">${p.crops.map((c, n) => c.src ? `
+          <figure class="d-crop d-shot sr${c.wide ? ' wide' : ''}" style="--card: ${p.card}; --ar: ${c.width} / ${c.height}; --si: ${n}"><img src="${c.src}" width="${c.width}" height="${c.height}" alt="${esc(c.alt || '')}" loading="lazy"></figure>` : `
           <figure class="d-crop sr${c.wide ? ' wide' : ''}" style="--card: ${p.card}; --zx: ${c.x}%; --zy: ${c.y}%; --zs: ${c.zoom}; --si: ${n}">${img('loading="lazy" alt=""')}</figure>`).join('')}
         </div>
       </section>
@@ -58,6 +66,11 @@ export function renderProject(slug) {
       </a>
       <p class="d-foot">© ${new Date().getFullYear()} Dasi Michael Mauklo</p>
     </div>`;
+
+  // the hint on a scrollable design goes away once it has been scrolled
+  main.querySelectorAll('.d-scroll-in').forEach((box) => {
+    box.addEventListener('scroll', () => box.parentElement.classList.add('is-scrolled'), { passive: true, once: true });
+  });
 
   // sections rise / the screenshots open as they come into view (skipped for reduced motion: everything just shows)
   if (io) io.disconnect();

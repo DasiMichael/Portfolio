@@ -48,22 +48,26 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
 - `css/work.css`: page 3, "Made to mean something." (from `work section.pdf`), also a view inside `index.html`
   (`#work-view`, URL `#work`, reached from the About page's nav). Same technique as About: a 1728-wide frame (552 + 1000 per project tall) scaled
   by `--u` on desktop (every text box placed from the PDF's measured ink boxes), a stacked flow under 1100px. The five
-  project cards are `.project` blocks (each is the first shifted down by 1000 via `--y`; `--n` in `.work-stage` is the count; projects 3-5 are placeholders using `assets/work-placeholder.svg`; `--card` is the card colour, `--ip` the
+  project cards are `.project` blocks (each is the first shifted down by 1000 via `--y`; `--n` in `.work-stage` is the count; `--card` is the card colour, `--ip` the
   screenshot's inset). Work has no shared element with the other views, so it crossfades (`fadeTo` in `js/main.js`);
-  the 3D layer is hidden and stops drawing while Work is showing. The project links are placeholders (`#project-…`).
-  Scroll animation (`js/work.js` + the end of `work.css`): each project card opens like a window as it scrolls in (a clip-path that grows\n  to the full card), its screenshot zooms out and drifts up, the title's letters rise one by one, and the description and link\n  fade up; as a card leaves the top it shrinks and dims. Progress is eased toward the scroll position so it glides, it replays\n  every time Work opens, and it is skipped for reduced motion (everything is simply shown).
-  Screenshots: `assets/work-zevib.jpg`, `assets/work-beere.jpg` (extracted from the PDF).
+  the 3D layer is hidden and stops drawing while Work is showing. Each card links to its case study (`#project-…`).
+  Scroll animation (`js/work.js` + the end of `work.css`): each project card opens like a window as it scrolls in (a clip-path that grows
+  to the full card), its screenshot zooms out and drifts up, the title's letters rise one by one, and the description and link
+  fade up; as a card leaves the top it shrinks and dims. Progress is eased toward the scroll position so it glides, it replays
+  every time Work opens, and it is skipped for reduced motion (everything is simply shown).
+  Screenshots: `assets/work-zevib.jpg`, `assets/work-beere.jpg` (extracted from the PDF); `assets/work-qweek.jpg`, `assets/work-visionary.jpg`, `assets/work-console.jpg` (top crops of the Behance designs).
 - Case studies (`css/project.css`, `js/project.js`, `js/projects.js`): every project on Work opens its own page, `#project-<slug>`
-  (`#project-zevib`, `#project-beere`, `#project-3` ...), reached from the card, title link or "Explore project". One template
+  (`#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`), reached from the card, title link or "Explore project". One template
   serves all of them: `projects.js` holds each project's text and screenshots, `project.js` builds the page into `#detail-main`.
   The top uses the Work page's frame (headline "<Title> case study." on the left, the one-line summary and four facts on the
-  right), then the cover card, Overview, The challenge, The approach (three points), The full design (the whole screenshot, then
-  zoomed-in details), The outcome, and a "Next project" band that wraps round. Sections rise as they scroll in and the
+  right), then the cover card, Overview, The challenge, The approach (three points), The full design (a tall design scrolls inside its frame, then
+  detail slices), The outcome, and a "Next project" band that wraps round. Sections rise as they scroll in and the
   screenshots open like a window (`html.sr-fx`, skipped for reduced motion). Work <-> a case study <-> About / Contact use the
   same morph as the other inner pages (the headline retypes into "<Title> case study."); one project to the next is a crossfade.
   **The text is a first draft written from what each design shows; check it and replace anything that isn't accurate.** To add
   a project: add an entry to `projects.js`, add its card to Work in `index.html` (a new `.project` with the next `--y`, and bump
-  `--n` in `work.css`), and put its screenshot in `assets/`. Projects 3-5 are placeholders until their details are added.- `css/contact.css`: page 4, "Let's make something good." (no PDF, so designed in the same system). A view inside `index.html`
+  `--n` in `work.css`), and put its screenshot in `assets/`. The three Behance projects (Qweek, VLC 2025, Console.AI) use `full` (the whole long design in a frame that scrolls inside the page) and `crops` with `src` (slices kept in their own proportions): see the header of `projects.js`, and `assets/<name>-full.jpg`, `-d1/2/3.jpg`.
+- `css/contact.css`: page 4, "Let's make something good." (no PDF, so designed in the same system). A view inside `index.html`
   (`#contact-view`, URL `#contact`, reached from every page's nav); 1728x960 frame on
   desktop, stacked under 1100px. Headline on the left, intro + email + links on the right (like Work), and a centred footer
   that is part of the page: the live 3D head sits on its avatar `<img id="contact-head">` the way it does on About (it

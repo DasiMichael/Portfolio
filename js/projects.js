@@ -2,13 +2,17 @@
 // (#project-<slug>). The order here is the order of the Work page, and "Next project" wraps from the last to the first.
 //
 // THE TEXT BELOW IS A FIRST DRAFT, written from what each design shows. Replace anything that isn't accurate
-// (facts, wording, role), and add your own images: `cover` is the screenshot on the Work page's card, `shots` is
-// the set shown on the case study (the first is the full design; `crops` zoom into parts of it). A crop is
-// { x, y, zoom, wide }: x / y are the point to zoom into (% of the image), zoom is how far in, wide spans both columns.
+// (facts, wording, role).
 //
 // Fields: slug (the URL), title, tagline (one line, shown beside the headline), card (the colour behind the screenshot),
 // ip (the screenshot's top inset on the card, in design units: see css/work.css), meta (small facts beside the headline),
-// overview / challenge (paragraphs), approach (3 points), crops, outcome (paragraphs), image (width/height/alt).
+// overview / challenge (paragraphs), approach (3 points), outcome (paragraphs),
+// image (the cover: src/width/height/alt, also used on the Work page's card).
+//
+// "The full design" section: either `full` (a tall design, a whole page: it scrolls inside its frame) or, when there is no
+// `full`, the cover image shown whole. `crops` are the pictures under it: a crop is either { src, width, height, alt, wide }
+// (a slice of the design, kept in its own proportions) or { x, y, zoom, wide } (the cover zoomed into: x / y are the point
+// to zoom into, in % of the image). `wide` spans both columns.
 
 export const PROJECTS = [
   {
@@ -66,29 +70,89 @@ export const PROJECTS = [
       'The home page gives Beere one clear story and two obvious next steps. It is a calm, confident base to grow the rest of the site from.',
     ],
   },
-  placeholder(3, '#e4ecdc'),
-  placeholder(4, '#f0e0d2'),
-  placeholder(5, '#d8e3ee'),
-];
-
-// projects 3-5: the same page, with "coming soon" text until their details are added above
-function placeholder(n, card) {
-  const id = String(n).padStart(2, '0');
-  return {
-    slug: String(n),
-    title: `Project ${id}`,
-    tagline: 'Case study coming soon.',
-    card, ip: 25,
-    image: { src: 'assets/work-placeholder.svg', width: 1440, height: 900, alt: `Project ${id}: screenshot coming soon` },
-    meta: [['Role', 'To be added'], ['Type', 'To be added'], ['For', 'To be added'], ['Status', 'Coming soon']],
-    overview: ['The story of this project is on its way.'],
-    challenge: ['What the project needed to solve will be written up here.'],
-    approach: [
-      ['The thinking', 'How the problem was approached.'],
-      ['The design', 'The key decisions behind the interface.'],
-      ['The detail', 'The finishing touches that make it feel right.'],
+  {
+    slug: 'qweek',
+    title: 'Qweek',
+    tagline: 'Instant delivery for your everyday emergencies.',
+    card: '#ecd9d4', ip: 25,
+    image: { src: 'assets/work-qweek.jpg', width: 1400, height: 875, alt: 'Qweek: a hand holding a phone showing the delivery web app, with the Qweek logo' },
+    meta: [['Role', 'Product design and branding'], ['Type', 'Delivery web app'], ['Market', 'London'], ['Palette', 'Red, black, light grey']],
+    overview: [
+      'Qweek is a premium same-day delivery service for individuals and small businesses in London, with no advance booking required. This case study covers its web app: how someone books a courier in about a minute, follows the driver on a map, and how the brand carries through every screen.',
     ],
-    crops: [{ x: 30, y: 30, zoom: 1.8, wide: true }, { x: 75, y: 40, zoom: 1.8 }, { x: 50, y: 85, zoom: 2 }],
-    outcome: ['What came of it will be added here.'],
-  };
-}
+    challenge: [
+      'Sending something urgent is a stressful moment. People want to see the pickup, the drop-off and the driver without working through a long form, and businesses want to book again and again without friction.',
+      'The product also needed an identity that feels as quick and dependable as the promise.',
+    ],
+    approach: [
+      ['Start from the problem', 'The work ran through four stages. Discover: user interviews, market research and problem finding. Define: personas, a problem statement and feature prioritisation. Design: branding and wireframes. Deliver: hi-fi mockups and documentation.'],
+      ['Book in 60 seconds', 'The headline is the promise: “Book Your Delivery in 60 Seconds”. The booking page is two short steps, pickup and drop-off, then package details, with a live map beside the form and the driver one tap away by message or call.'],
+      ['A bold, simple identity', 'Qweek Red (#e02427) on Qweek Black (#0d0e0e) and a soft Light Grey (#f5f5f5), with a K mark built from forward-pointing chevrons. The app stays calm and light; the brand supplies the energy.'],
+    ],
+    full: { src: 'assets/qweek-full.jpg', width: 1400, height: 17892, alt: 'The full Qweek case-study design, from the hero to the brand guidelines' },
+    crops: [
+      { src: 'assets/qweek-d1.jpg', width: 1400, height: 800, alt: 'Qweek process: Discover, Define, Design and Deliver, each with its tasks and timeline', wide: true },
+      { src: 'assets/qweek-d2.jpg', width: 1400, height: 1050, alt: 'Qweek web app on a laptop: the Book Your Delivery page with a map and driver card' },
+      { src: 'assets/qweek-d3.jpg', width: 1400, height: 1050, alt: 'Qweek brand colours: Qweek Red, Qweek Black and Qweek Light Grey' },
+    ],
+    outcome: [
+      'A web app and a brand system that make the headline believable: a short booking flow, a map you can trust, and a red-and-black identity that is easy to recognise.',
+    ],
+  },
+  {
+    slug: 'vlc',
+    title: 'VLC 2025',
+    tagline: 'A conference site that takes you from the countdown to your ticket.',
+    card: '#e6d9f1', ip: 25,
+    image: { src: 'assets/work-visionary.jpg', width: 1400, height: 875, alt: 'Visionary Leadership Conference 2025 website: a countdown and “Visions, Leadership & Community Conference 2025”' },
+    meta: [['Role', 'Web and visual design'], ['Type', 'Event website'], ['For', 'Visionary Leadership Conference'], ['Dates', '15–16 July 2025']],
+    overview: [
+      'The Visionary Leadership Conference (VLC) 2025 is a women’s leadership event, held across more than one city. This is its event website: where people learn what it is, see where and when it happens, and register.',
+    ],
+    challenge: [
+      'An event site has one job: get the right people to register. It had to build excitement, show the speakers and host cities, and lay out the ticket options clearly, all on one page that feels as professional as the event itself.',
+    ],
+    approach: [
+      ['Lead with the date', 'A countdown to VLC 2025 sits above the headline, “Visions, Leadership & Community Conference 2025”, with two clear actions: Register Now and Learn More. A photo grid of people frames the hero.'],
+      ['Show the people and places', 'Host-city cards for London, Lagos and Accra carry the dates and a View Details button, and a Featured Speakers section follows. The navigation covers General, Registration, Applications and Help & Support.'],
+      ['Make the choice easy', 'Three tickets, Standard, Premium and VIP, are shown side by side with what each includes, so the differences read at a glance. A sponsors strip closes the page.'],
+    ],
+    full: { src: 'assets/visionary-full.jpg', width: 1400, height: 8793, alt: 'The full VLC 2025 event website design, from the hero to the footer' },
+    crops: [
+      { src: 'assets/visionary-d1.jpg', width: 1400, height: 790, alt: 'VLC 2025 brand: Satoshi typography with plum, black and white colours', wide: true },
+      { src: 'assets/visionary-d2.jpg', width: 1400, height: 1050, alt: 'VLC 2025 host cities section with six city cards and dates' },
+      { src: 'assets/visionary-d3.jpg', width: 1400, height: 1050, alt: 'VLC 2025 ticket options, Standard, Premium and VIP, and the sponsors strip' },
+    ],
+    outcome: [
+      'One event site that carries a visitor from the countdown to a ticket choice. Plum, black and white, set in Satoshi, keep it professional and warm.',
+    ],
+  },
+  {
+    slug: 'console-ai',
+    title: 'Console.AI',
+    tagline: 'Verify to trust AI.',
+    card: '#d9dce8', ip: 25,
+    image: { src: 'assets/work-console.jpg', width: 1400, height: 875, alt: 'Console.AI website shown on a laptop: “Verify to Trust AI”' },
+    meta: [['Role', 'Research, user flow, branding and UI'], ['Type', 'AI web app'], ['Format', 'Landing page'], ['Theme', 'Trust and verification']],
+    overview: [
+      'Console.AI is an AI-powered platform. Its website introduces a verifiable computer for the age of AI agents, and makes the case for trusting AI only once it has been verified.',
+    ],
+    challenge: [
+      'Trust and security in AI is a hard subject to explain quickly. The site had to state the promise in a line, show why the problem is real, and still feel like a product people would want to try.',
+    ],
+    approach: [
+      ['Lead with the promise', '“Verify to Trust AI” sits on a near-black canvas with one calm call to action, Get Started, and a Trusted By row beneath. The section that follows, “Verifiable Computer Verifies”, explains the idea in three steps.'],
+      ['Name the problem, then answer it', 'A light section, “New AI Workflows Equal New Threats”, lists the risks plainly: model extraction, backdoors, jailbreaks, hallucination, bias, social engineering and more, with a View solutions button.'],
+      ['A quiet, technical look', 'Near-black with an indigo glow, soft purple panels, glassy navigation (Overview, Technologies, Testimonial, Resources) and a single white button. It reads as serious without being cold.'],
+    ],
+    full: { src: 'assets/console-full.jpg', width: 1400, height: 6610, alt: 'The full Console.AI website design, from the hero to the footer' },
+    crops: [
+      { src: 'assets/console-d1.jpg', width: 1400, height: 700, alt: 'Console.AI visuals: an AI-driven design headline, a call-to-action card and the product on a laptop', wide: true },
+      { src: 'assets/console-d2.jpg', width: 1400, height: 1050, alt: 'Console.AI hero: Verify to Trust AI, with the navigation and a Verifiable Computer Verifies section' },
+      { src: 'assets/console-d3.jpg', width: 1400, height: 1050, alt: 'Console.AI problem section listing new AI threats, with a View solutions button' },
+    ],
+    outcome: [
+      'A landing page that makes a hard idea easy to follow: promise first, then the problem, then the way in. The dark, glowing style gives the product a clear identity.',
+    ],
+  },
+];

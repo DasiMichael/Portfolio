@@ -58,7 +58,7 @@ html.is-work .hero { visibility: hidden; }          /* the 3D layer has nothing 
 .p-card:focus-visible { outline: 2px solid #fff; }
 .p-card img {
   position: absolute;
-  left: calc(352 * var(--u));
+  left: calc(256 * var(--u));                 /* (1536 - 1024) / 2: centred in the card; --ip is set so the top and bottom gaps match */
   top: calc(var(--ip) * var(--u));
   width: calc(1024 * var(--u));
   height: auto;
