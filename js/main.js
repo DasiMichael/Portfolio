@@ -115,6 +115,7 @@ scene.add(headGroup);
 
 let headMat, headDepth, goo, gooPos, gooD, gooN, gooMat;
 const headLook = { yaw: { v: 0, vel: 0 }, pitch: { v: 0, vel: 0 }, roll: { v: 0, vel: 0 } };
+const eyeLook = { x: { v: 0, vel: 0 }, y: { v: 0, vel: 0 } };       // gaze, smoothed faster than the head so the eyes lead it
 
 function placeHead() {
   if (!headMat) return;
@@ -287,6 +288,7 @@ const HEAD_VERT = /* glsl */`
 const HEAD_FRAG = /* glsl */`
   uniform sampler2D uMap;
   uniform vec3 uLight;
+  uniform vec2 uGaze;                       // where the eyes look: x right, y up, each -1..1
   varying vec2 vUv;
   varying vec3 vNormalRot;
   varying vec3 vNormalRest;
@@ -294,8 +296,18 @@ const HEAD_FRAG = /* glsl */`
     vec3 r = reflect(vec3(0., 0., -1.), n);
     return pow(max(dot(r, uLight), 0.), 14.);
   }
+  // The eyes are part of the PNG, so looking around is a small local warp of the texture: inside each eye
+  // opening the picture is slid toward the gaze (a few pixels at most), fading to nothing at the lids so the
+  // eyelids and the skin around them stay put and the irises glide within the whites.
+  const vec2 EYE_L = vec2(.3645, .5242);    // iris centres in texture coords (1188 x 1324 px)
+  const vec2 EYE_R = vec2(.6507, .5242);
+  vec2 eyeShift(vec2 uv, vec2 c) {
+    float m = 1. - smoothstep(.35, 1., length((uv - c) / vec2(.062, .028)));
+    return uGaze * vec2(.0092, .0038) * m;
+  }
   void main() {
-    vec4 c = texture2D(uMap, vUv);
+    vec2 suv = vUv - eyeShift(vUv, EYE_L) - eyeShift(vUv, EYE_R);
+    vec4 c = texture2D(uMap, suv);
     if (c.a < 0.01) discard;
     vec3 nr = normalize(vNormalRot), n0 = normalize(vNormalRest);
     float lum = dot(c.rgb, vec3(.299, .587, .114));
@@ -501,7 +513,7 @@ function restPillWorld(out) {
 
 function updateHead(dt) {
   const c = headGroup.userData.center;
-  let yaw, pitch, roll;
+  let yaw, pitch, roll, gx = 0, gy = 0;
   if (xf.active) {
     yaw = pitch = 0;                                // squares up to the camera as it settles into the About page
   } else if (pointer.active) {
@@ -512,13 +524,18 @@ function updateHead(dt) {
     const k = reduceMotion ? 0.35 : 1;
     yaw   = CFG.maxYaw   * Math.tanh(nx * 1.3) * k;
     pitch = CFG.maxPitch * Math.tanh(ny * 1.3) * k;
+    gx = Math.tanh(nx * 1.6) * k; gy = -Math.tanh(ny * 1.6) * k;       // eyes: subtle, but a touch ahead of the head
   } else if (STILL) {
     yaw = pitch = 0;                                // ?still: frozen pose, for diffing against the design
   } else {
     yaw   = Math.sin(time * 0.55) * 0.04;           // idle sway
     pitch = Math.sin(time * 0.8 + 1.2) * 0.02;
+    gx = Math.sin(time * 0.37 + 0.6) * 0.35; gy = Math.sin(time * 0.53) * 0.2;   // idle: a lazy wander
   }
   roll = -yaw * 0.12;
+  smoothDamp(eyeLook.x, gx, 13, dt);
+  smoothDamp(eyeLook.y, gy, 13, dt);
+  headMat.uniforms.uGaze.value.set(eyeLook.x.v, eyeLook.y.v);
   smoothDamp(headLook.yaw,   yaw,   CFG.headOmega, dt);
   smoothDamp(headLook.pitch, pitch, CFG.headOmega, dt);
   smoothDamp(headLook.roll,  roll,  CFG.headOmega, dt);
@@ -1024,6 +1041,7 @@ async function boot() {
       uSize: { value: new THREE.Vector2(1, 1) },
       uDisp: { value: 1 },
       uRot: { value: new THREE.Matrix3() },
+      uGaze: { value: new THREE.Vector2() },
       uLight: { value: new THREE.Vector3(0.35, 0.55, 0.75).normalize() },
     },
     vertexShader: HEAD_VERT, fragmentShader: HEAD_FRAG,

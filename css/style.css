@@ -27,7 +27,7 @@ body {
   width: 100vw;
   z-index: 0;
   overflow: hidden;
-  background: var(--bg);
+  background: transparent;           /* the dusty charcoal behind it (body::before + #dust) shows through */
   isolation: isolate;
 }
 
@@ -63,6 +63,29 @@ body {
   font-size: calc(162.5 * var(--u));
 }
 
+/* ---- Dusty charcoal ------------------------------------------------
+   Behind every page: fine speckled grain, a faint warm haze near the middle and a soft vignette (this pseudo-element),
+   with drifting dust motes on top of it (#dust, js/dust.js). Both sit under the hero and the pages. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .84 1.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 240px 240px,
+    radial-gradient(ellipse 60% 55% at 50% 42%, rgba(236, 228, 214, .055), transparent 72%),
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(0, 0, 0, .34) 100%);
+}
+#dust {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
 /* ---- Static fallbacks (same boxes the 3D layer uses) ------------- */
 .fb {
   position: absolute;
