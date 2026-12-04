@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { renderProject, projectSlug, projectTitle } from './project.js';
 
 /* ------------------------------------------------------------------
    Layout, in design units on the 1728 x 1117 frame from the PDF.
@@ -42,6 +43,7 @@ const slotOf = (mode) => (mode === 'about' ? headSlot : mode === 'contact' ? foo
 
 const workEl = document.getElementById('work-view');
 const contactEl = document.getElementById('contact-view');
+const projEl = document.getElementById('project-view');
 const TITLES = { home: document.title, about: 'Behind the chrome — Dasi Michael Mauklo', work: 'Selected work — Dasi Michael Mauklo', contact: 'Contact — Dasi Michael Mauklo' };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -57,9 +59,11 @@ const view = { w: 1, h: 1, s: 1 };   // s = px per design unit
 // One page, two views. The single 3D head lives in both: `e` (0..1) says how far it has moved from its home pose
 // to the About portrait's box (kT = size ratio, cx/cy = centre). While the About view is showing (e = 1) the box
 // is re-read from the <img> slot every frame, so the head simply sits in the page and scrolls with it.
-const xf = { active: false, dir: 'in', mode: root.classList.contains('is-about') ? 'about' : root.classList.contains('is-work') ? 'work' : root.classList.contains('is-contact') ? 'contact' : 'home', e: 0, kT: 1, cx: 0, cy: 0, t0: 0, lines: [], timer: 0 };
+const xf = { active: false, dir: 'in', mode: root.classList.contains('is-about') ? 'about' : root.classList.contains('is-work') ? 'work' : root.classList.contains('is-contact') ? 'contact' : root.classList.contains('is-project') ? 'project' : 'home', slug: '', e: 0, kT: 1, cx: 0, cy: 0, t0: 0, lines: [], timer: 0 };
 if (slotOf(xf.mode)) xf.e = 1;
-if (xf.mode !== 'home') document.title = TITLES[xf.mode];
+const titleOf = (m) => (m === 'project' ? projectTitle(projectSlug()) : TITLES[m]);
+if (xf.mode === 'project') xf.slug = projectSlug();
+if (xf.mode !== 'home') document.title = titleOf(xf.mode);
 
 function layout() {
   const w = hero.clientWidth, h = hero.clientHeight;
@@ -897,21 +901,24 @@ function showRoute(target) {
   root.classList.toggle('is-about', target === 'about');
   root.classList.toggle('is-work', target === 'work');
   root.classList.toggle('is-contact', target === 'contact');
-  document.title = TITLES[target];
+  root.classList.toggle('is-project', target === 'project');
+  if (target === 'project') { xf.slug = projectSlug(); renderProject(xf.slug); }   // the case study for the URL's project
+  document.title = titleOf(target);
   if (target !== 'home') window.scrollTo(0, 0);
   if (headMat) { if (slotOf(target)) trackAbout(); else placeHead(); }
 }
 
 // Entrance reveal: what is on screen rises into place, one piece after another (css: .rv). `skip` leaves out
 // pieces something else is already carrying (the transition's typed headline).
-const VIEW_EL = { home: hero, about: aboutEl, work: workEl, contact: contactEl };
+const VIEW_EL = { home: hero, about: aboutEl, work: workEl, contact: contactEl, project: projEl };
 // Work has no 3D head: the hero layer is hidden (and stops drawing) while it shows
-const noHead = (m) => m === 'work';
+const noHead = (m) => m === 'work' || m === 'project';
 const REVEAL = {
   home:  '.product, .designer, .pill',
   about: '.bar a, .headline span, .lede, .body, .btn, .portrait figcaption',
   work:  '.bar a, .w-headline span, .w-lede',
   contact: '.bar a, .c-label, .c-headline span, .c-lede, .c-details > div, .c-foot > *',
+  project: '.bar a, .d-back, .d-headline span, .d-lede, .d-meta > div',
 };
 function revealIn(target, skip) {
   if (reduceMotion) return;
@@ -950,7 +957,7 @@ function fadeTo(target) {
 // the rest of the old page fades while it happens, then the new page takes over and its content rises in. The nav
 // bar stays where it is. Where the new page sits is measured from its own layout (shown invisibly for a moment).
 const MX = { dur: 1.3, navAt: 1.6, headDelay: 0.22 };       // the head waits until the old page has faded
-const HEADLINE = { about: '.headline span', work: '.w-headline span', contact: '.c-headline span' };
+const HEADLINE = { about: '.headline span', work: '.w-headline span', contact: '.c-headline span', project: '.d-headline span' };
 const lerp = (a, b, t) => a + (b - a) * t;
 const slotState = (mode) => {                                   // the head's box on a page, at scroll 0
   const el = slotOf(mode);
@@ -974,6 +981,7 @@ const FADE = {
   about: '.lede, .body, .btn, .portrait figcaption',
   work: '.w-lede, .p-card, .p-title, .p-desc, .p-link',
   contact: '.c-label, .c-lede, .c-details > div, .c-foot > *',
+  project: '.d-back, .d-lede, .d-meta, .d-cover, .d-body',
 };
 const fadeSel = (mode) => FADE[mode];
 
@@ -986,6 +994,7 @@ function morphTo(target) {
     if (xf.mode !== from) { xf.active = false; return; }
     const oldEls = [...VIEW_EL[from].querySelectorAll(HEADLINE[from])];
     const olds = oldEls.map(measureAbout);
+    if (target === 'project') renderProject(projectSlug());      // so its headline and layout can be measured
     const nu = measureView(target);
     const headA = slotState(from), headB = nu.head;
 
@@ -1053,6 +1062,7 @@ function stepMorph(now) {
     canvas.style.opacity = vis < 0.004 ? '0' : vis.toFixed(3);
     placeHead();
   }
+  else canvas.style.opacity = '0';                              // neither page has the head (Work <-> a case study): keep it out of sight
   if (t >= MX.navAt && XF_FREEZE === null) finishMorph(target);
 }
 
@@ -1069,17 +1079,18 @@ function finishMorph(target) {
 }
 function go(target) {
   want = target;
-  if (xf.active || target === xf.mode) return;
+  if (xf.active || (target === xf.mode && !(target === 'project' && projectSlug() !== xf.slug))) return;   // (another project is a change too)
   if (!ready || reduceMotion) showRoute(target);
   else if (xf.mode === 'home' && target === 'about') startTransition('in');
   else if (xf.mode === 'about' && target === 'home') startTransition('out');
+  else if (xf.mode === 'project' && target === 'project') fadeTo(target);   // next project: a crossfade
   else if (xf.mode !== 'home' && target !== 'home') morphTo(target);   // About / Work / Contact
   else fadeTo(target);
 }
 
 // links with data-route push a history entry; Back/Forward (popstate) just follow the URL
 const home = () => location.pathname + location.search;
-const routeOf = () => (location.hash === '#about' ? 'about' : location.hash === '#work' ? 'work' : location.hash === '#contact' ? 'contact' : 'home');
+const routeOf = () => (location.hash === '#about' ? 'about' : location.hash === '#work' ? 'work' : location.hash === '#contact' ? 'contact' : location.hash.startsWith('#project-') ? 'project' : 'home');
 document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest('a');
@@ -1087,8 +1098,10 @@ document.addEventListener('click', (e) => {
   const r = a.dataset.route;
   if (r) {
     e.preventDefault();
-    if (xf.active || r === xf.mode) return;
-    history.pushState({ v: r }, '', r === 'home' ? home() : '#' + r);
+    if (xf.active) return;
+    const hash = r === 'project' ? a.getAttribute('href') : '#' + r;           // a project's own link: #project-<slug>
+    if (r === xf.mode && (r !== 'project' || hash === location.hash)) return;
+    history.pushState({ v: r }, '', r === 'home' ? home() : hash);
     go(r);
   } else if (a.getAttribute('href') && a.getAttribute('href').startsWith('#') && (aboutEl.contains(a) || workEl.contains(a) || contactEl.contains(a))) {
     e.preventDefault();                                       // placeholders (#contact, #project-…) for pages that don't exist yet
@@ -1096,6 +1109,7 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('popstate', () => go(routeOf()));
 
+if (xf.mode === 'project') renderProject(xf.slug);                  // opened straight onto a case study
 const yr = document.getElementById('c-year');
 if (yr) yr.textContent = new Date().getFullYear();
 

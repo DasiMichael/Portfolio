@@ -24,6 +24,7 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
     if (!title) continue;
     const text = title.textContent;
     title.setAttribute('aria-label', text);
+    title.style.setProperty('--cn', Math.max(0, [...text].length - 1));
     title.textContent = '';
     [...text].forEach((ch, i) => {
       const s = document.createElement('span');

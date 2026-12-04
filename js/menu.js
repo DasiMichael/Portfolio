@@ -10,7 +10,7 @@ if (burger && menu) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let isOpen = false, goTimer = 0;
 
-  const currentRoute = () => (location.hash === '#about' ? 'about' : location.hash === '#work' ? 'work' : location.hash === '#contact' ? 'contact' : 'home');
+  const currentRoute = () => (location.hash === '#about' ? 'about' : location.hash === '#work' ? 'work' : location.hash === '#contact' ? 'contact' : location.hash.startsWith('#project-') ? 'work' : 'home');
 
   function setOpen(v, quick = false) {
     if (v === isOpen) return;

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/about.css">
   <link rel="stylesheet" href="css/work.css">
+  <link rel="stylesheet" href="css/project.css">
   <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/menu.css">
 
@@ -21,6 +22,7 @@
     if (location.hash === '#about') document.documentElement.classList.add('is-about');
     else if (location.hash === '#work') document.documentElement.classList.add('is-work');
     else if (location.hash === '#contact') document.documentElement.classList.add('is-contact');
+    else if (location.hash.indexOf('#project-') === 0) document.documentElement.classList.add('is-project');
   </script>
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -180,27 +182,75 @@
         </div>
 
         <article class="project" style="--y: 0; --card: #f5f2eb; --ip: 30">
-          <a class="p-card" href="#project-zevib" aria-label="ZeViB, a website for digital safety">
+          <a class="p-card" href="#project-zevib" data-route="project" aria-label="ZeViB, a website for digital safety">
             <img src="assets/work-zevib.jpg" width="1800" height="1108" alt="ZeViB website: “Your space. Your rules. Know the signs.”" loading="lazy">
           </a>
           <h2 class="p-title">ZeViB</h2>
           <p class="p-desc">A safer digital world starts with awareness.</p>
-          <a class="p-link" href="#project-zevib">Explore project ↗</a>
+          <a class="p-link" href="#project-zevib" data-route="project">Explore project ↗</a>
         </article>
 
         <article class="project" style="--y: 1000; --card: #cfcce3; --ip: 25">
-          <a class="p-card" href="#project-beere" aria-label="Beere, a website for a digital growth partner">
+          <a class="p-card" href="#project-beere" data-route="project" aria-label="Beere, a website for a digital growth partner">
             <img src="assets/work-beere.jpg" width="1440" height="900" alt="Beere website: “Your Digital Growth Partners”" loading="lazy">
           </a>
           <h2 class="p-title">Beere</h2>
           <p class="p-desc">Your digital growth partners.</p>
-          <a class="p-link" href="#project-beere">Explore project ↗</a>
+          <a class="p-link" href="#project-beere" data-route="project">Explore project ↗</a>
+        </article>
+
+        <!-- Projects 3-5 are placeholders: swap in the real title, text, link and screenshot (the colour in --card sits behind the image).
+             Each project is the previous one shifted down by 1000 units (--y); css/work.css sizes the page from --n. -->
+        <article class="project" style="--y: 2000; --card: #e4ecdc; --ip: 25">
+          <a class="p-card" href="#project-3" data-route="project" aria-label="Project 03, coming soon">
+            <img src="assets/work-placeholder.svg" width="1440" height="900" alt="Project 03: screenshot coming soon" loading="lazy">
+          </a>
+          <h2 class="p-title">Project 03</h2>
+          <p class="p-desc">Case study coming soon.</p>
+          <a class="p-link" href="#project-3" data-route="project">Coming soon ↗</a>
+        </article>
+
+        <article class="project" style="--y: 3000; --card: #f0e0d2; --ip: 25">
+          <a class="p-card" href="#project-4" data-route="project" aria-label="Project 04, coming soon">
+            <img src="assets/work-placeholder.svg" width="1440" height="900" alt="Project 04: screenshot coming soon" loading="lazy">
+          </a>
+          <h2 class="p-title">Project 04</h2>
+          <p class="p-desc">Case study coming soon.</p>
+          <a class="p-link" href="#project-4" data-route="project">Coming soon ↗</a>
+        </article>
+
+        <article class="project" style="--y: 4000; --card: #d8e3ee; --ip: 25">
+          <a class="p-card" href="#project-5" data-route="project" aria-label="Project 05, coming soon">
+            <img src="assets/work-placeholder.svg" width="1440" height="900" alt="Project 05: screenshot coming soon" loading="lazy">
+          </a>
+          <h2 class="p-title">Project 05</h2>
+          <p class="p-desc">Case study coming soon.</p>
+          <a class="p-link" href="#project-5" data-route="project">Coming soon ↗</a>
         </article>
       </main>
 
     </div>
   </div>
 
+  <!-- ============ Case-study view ============
+       One template for every project: js/project.js fills #detail-main from js/projects.js each time a project is opened
+       (URL #project-<slug>). Only the nav bar is written here. -->
+  <div class="detail" id="project-view">
+    <div class="detail-stage">
+
+      <header class="bar">
+        <a class="name" href="./" data-route="home">Dasi Michael Mauklo</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#about" data-route="about">About</a>
+          <a href="#work" data-route="work" aria-current="page">Work</a>
+          <a href="#contact" data-route="contact">Contact</a>
+        </nav>
+      </header>
+
+      <main class="detail-main" id="detail-main"></main>
+
+    </div>
+  </div>
   <!-- ============ Contact view ============
        Like About, the live 3D head sits in this page (in the footer). To change the address, edit the mailto: link. -->
   <div class="contact" id="contact-view">

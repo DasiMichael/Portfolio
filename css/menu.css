@@ -9,7 +9,7 @@
 @media (max-width: 1099px) {
   .bar .nav { display: none; }                         /* the inline nav gives way to the menu */
   .menu { display: block; }
-  html.is-about .burger, html.is-work .burger, html.is-contact .burger { display: block; }
+  html.is-about .burger, html.is-work .burger, html.is-contact .burger, html.is-project .burger { display: block; }
 }
 
 html.menu-open { overflow: hidden; }
