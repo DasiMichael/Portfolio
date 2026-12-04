@@ -1,2 +1,81 @@
-# Portfolio
-3D portfolio
+# Portfolio — Hero
+
+Page 1 of the portfolio: chrome head that looks at the cursor, plus an "About Me" button that sits under the text and chases the cursor on hover. On hover, liquid metal swells out of the nearest part of the head, darkens into symbiote goo, and stretches to the button. It is absorbed back into the head when the cursor leaves.
+
+## Run it
+
+No Node or Python needed. From this folder:
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File serve.ps1
+
+then open http://localhost:5173 (it has to be served, not opened as a file,
+because WebGL can't load textures from file://). Adding `?still` to the URL
+freezes the head's idle sway, which is handy for comparing against the design.
+
+To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell with `-Lan` added; it prints the address to type into the phone's browser.
+
+## Files
+
+- `index.html`, `css/style.css`: the page. Everything sits on the 1728x1117 design
+  frame and scales with `--u` (one design unit in px).
+- `js/main.js`: Three.js scene. The head is relief-mapped from the PNG's silhouette and
+  leans toward the pointer. The goo is procedural: 32 hairline filaments (`N_FIL`, no thick trunk) that swing out from the head and grip the button from every side, along a spring-driven curve, chrome at the root (matching the head) fading to black symbiote. It is sticky: pulled strands go taut and thin, neck down, then snap one by one (each at its own stretch, `br` in `STRANDS`), recoil into the head and the button with a bead on the broken ends, and regrow when the button comes back.
+- Eyes: the irises are part of `assets/head.png`, so `HEAD_FRAG` slides the picture a few pixels inside each eye
+  opening toward the gaze (`uGaze`, set in `updateHead`; fades to nothing at the lids). The eyes follow the cursor a touch
+  ahead of the head and wander lazily when it is idle. Strength: the `.0092, .0038` pair in `eyeShift`.
+- Dusty charcoal background (all pages), kept faint: `body::before` in `css/style.css` is a sparse speckled grain (an inline
+  SVG noise tile; strength = the `1.1 0 0 0 -.74` alpha row) plus a faint haze and a vignette; `js/dust.js` drifts ~30-90
+  tiny motes over it on a canvas behind the hero (`#dust`). They twinkle and shift slightly with the pointer. On desktop
+  the cursor parts the dust, drags it along a little when it moves and lights the motes it passes; on touch screens a
+  finger does the same and a tap puffs the dust outward. Reduced motion: still, no reaction.
+- Touch: the head is a trackball. A finger that starts on the head and drags (in a circle, if you like) turns it up to
+  30 deg / 19 deg (`DRAG` in `js/main.js`, the eyes follow) while it stays exactly in place, and it eases back on release.
+  That touch doesn't scroll the page; touches elsewhere do.
+- `css/about.css`: page 2, "Behind the chrome." (from `Behind the chrome.pdf`). It is a second *view* inside
+  `index.html` (`#about-view`), not a separate document, so the one 3D head is shared by both views.
+  On desktop (1100px and up) it sits on a 1728x1302 design frame scaled with `--u`
+  (positions measured from the PDF); below that it becomes a stacked flow. The portrait `<img id="head">` is only
+  the head's footprint (and the no-WebGL fallback): the live 3D head is positioned on it every frame, so it
+  scrolls with the page and keeps looking at the cursor. URL: `#about` (Back/Forward and direct links work);
+  `about.html` just redirects to `index.html#about`.
+- Home <-> About transition (`startTransition` in `js/main.js`): clicking "About Me" scales the
+  3D head down into the About portrait's slot and scales the two title words into the About headline's two lines
+  while they delete and retype themselves ("Product" -> "Behind", "Designer" -> "the chrome."). Targets are measured
+  from the About layout in the DOM, so it works at every window size. Then the rest of the page fades in (0.6s) while
+  the typed words hold the headline's place, so there is no jump. The head never changes: it just stays where the
+  animation left it. The name link / Back button run it in reverse. Reduced motion switches views instantly.
+  Timings are in `XF` / `XF_LINES`; `/?xf=0.8` freezes the transition at 0.8s for debugging (click the button).
+- `css/work.css`: page 3, "Made to mean something." (from `work section.pdf`), also a view inside `index.html`
+  (`#work-view`, URL `#work`, reached from the About page's nav). Same technique as About: a 1728x2552 frame scaled
+  by `--u` on desktop (every text box placed from the PDF's measured ink boxes), a stacked flow under 1100px. The two
+  project cards are `.project` blocks (the second is the first shifted by `--y`; `--card` is the card colour, `--ip` the
+  screenshot's inset). Work has no shared element with the other views, so it crossfades (`fadeTo` in `js/main.js`);
+  the 3D layer is hidden and stops drawing while Work is showing. The project links are placeholders (`#project-…`).
+  Scroll animation (`js/work.js` + the end of `work.css`): each project card opens like a window as it scrolls in (a clip-path that grows\n  to the full card), its screenshot zooms out and drifts up, the title's letters rise one by one, and the description and link\n  fade up; as a card leaves the top it shrinks and dims. Progress is eased toward the scroll position so it glides, it replays\n  every time Work opens, and it is skipped for reduced motion (everything is simply shown).
+  Screenshots: `assets/work-zevib.jpg`, `assets/work-beere.jpg` (extracted from the PDF).
+- `css/contact.css`: page 4, "Let's make something good." (no PDF, so designed in the same system). A view inside `index.html`
+  (`#contact-view`, URL `#contact`, reached from every page's nav); 1728x960 frame on
+  desktop, stacked under 1100px. Headline on the left, intro + email + links on the right (like Work), and a centred footer
+  that is part of the page: the live 3D head sits on its avatar `<img id="contact-head">` the way it does on About (it
+  looks at the cursor, and on touch screens it can be dragged around). Edit the address (currently dasimichael2002@gmail.com) in the `mailto:` link in
+  `index.html`; the LinkedIn / Dribbble / Instagram links are placeholders (`#linkedin`, ...). There is no contact form.
+- Mobile menu (`css/menu.css`, `js/menu.js`, markup at the end of `index.html`): below 1100px the inline nav on About / Work /
+  Contact is replaced by a chrome hamburger button (fixed, top right). Opening it floods the screen as liquid: a chrome-edged
+  blob swells out of the button, a dark one follows and fills the screen, then the links (Home, About, Work, Contact) rise
+  in one by one; the button's three bars are goo-filtered (`#goo`) so they melt into an X. Closes with the button, Escape,
+  or a link (the menu folds away first, then the page transition plays); the page doesn't scroll while it is open.
+- Page transition between the inner pages (About / Work / Contact): `pixelTo` in `js/main.js` draws a
+  full-viewport grid of small square tiles (about 42 across the long side, theme colour = a lighter mix of the page
+  background) on ONE `<canvas class="px-overlay">`. The tiles grow over the old page from the edges in, the view is
+  swapped underneath, then they shrink and fade away from the centre outward (delay = distance from the centre), opening
+  the new page as a stepped pixel circle. One canvas keeps it at a steady 60fps; it has `pointer-events: none` and is
+  removed when done (about 3s in total). Timings: `PX`. Home <-> About/Work use their own transitions.
+- Routing (`go`, `showRoute` in `js/main.js`): any `<a data-route="home|about|work">` pushes a history entry and switches
+  view; Back/Forward and direct `#about` / `#work` links work. Other `#…` links are inert placeholders.
+- `assets/head.png`: extracted from `portfolo pdf.pdf` (the About page reuses the same image).
+
+## Tuning (top of `js/main.js`, `CFG`)
+
+`maxYaw` / `maxPitch` (how far the head turns), `headOmega` (turn speed),
+`relief` (3D depth), `pillOmega` (how fast the button glides; lower = lazier).
+

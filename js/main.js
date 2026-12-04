@@ -910,7 +910,7 @@ const noHead = (m) => m === 'work';
 const REVEAL = {
   home:  '.product, .designer, .pill',
   about: '.bar a, .headline span, .lede, .body, .btn, .portrait figcaption',
-  work:  '.bar a, .w-label, .w-headline span, .w-lede, .w-count, .w-kind, .p-no, .p-kind, .p-card',
+  work:  '.bar a, .w-headline span, .w-lede',
   contact: '.bar a, .c-label, .c-headline span, .c-lede, .c-details > div, .c-foot > *',
 };
 function revealIn(target, skip) {

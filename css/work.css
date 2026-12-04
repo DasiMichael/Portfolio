@@ -21,18 +21,7 @@ html.is-work .hero { visibility: hidden; }          /* the 3D layer has nothing 
 }
 .work-main, .w-intro, .project { display: contents; }
 
-.w-label, .w-headline, .w-lede, .w-count, .w-kind,
-.p-no, .p-kind, .p-card, .p-title, .p-desc, .p-link { position: absolute; }
-
-/* small caps-style labels */
-.w-label, .w-count, .w-kind, .p-no, .p-kind {
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: .03em;
-  color: var(--tag);
-  white-space: nowrap;
-}
-.w-label { left: calc(96 * var(--u)); top: calc(198.42 * var(--u)); font-size: calc(15.1 * var(--u)); line-height: calc(22 * var(--u)); }
+.w-headline, .w-lede, .p-card, .p-title, .p-desc, .p-link { position: absolute; }
 
 .w-headline {
   left: calc(96 * var(--u));
@@ -54,13 +43,7 @@ html.is-work .hero { visibility: hidden; }          /* the 3D layer has nothing 
   font-weight: 400;
   white-space: nowrap;
 }
-.w-count, .w-kind, .p-no, .p-kind { font-size: calc(13.3 * var(--u)); line-height: calc(20 * var(--u)); }
-.w-count { left: calc(1120 * var(--u)); top: calc(387.19 * var(--u)); }
-.w-kind  { left: calc(1120 * var(--u)); width: calc(512 * var(--u)); text-align: right; top: calc(387.19 * var(--u)); }
-
 /* projects: the second one is the first, 1000 units lower (--y) */
-.p-no   { left: calc(96 * var(--u)); top: calc((551.69 + var(--y)) * var(--u)); }
-.p-kind { left: calc(1120 * var(--u)); width: calc(512 * var(--u)); text-align: right; top: calc((551.69 + var(--y)) * var(--u)); }
 
 .p-card {
   left: calc(96 * var(--u));
@@ -132,34 +115,56 @@ html.is-work .hero { visibility: hidden; }          /* the 3D layer has nothing 
     margin: 0 0 0 calc((100vw - min(760px, 100vw)) / 2);
   }
   .work-main { display: block; }
-  .w-label, .w-headline, .w-lede, .w-count, .w-kind,
-  .p-no, .p-kind, .p-card, .p-title, .p-desc, .p-link { position: static; width: auto; }
+    .w-headline, .w-lede, .p-card, .p-title, .p-desc, .p-link { position: static; width: auto; }
 
-  .w-label { font-size: 13px; line-height: 1.4; }
   /* "mean something." is 10.8em wide */
   .w-headline { font-size: min(76px, calc((100vw - 2 * clamp(20px, 6vw, 56px)) / 11)); line-height: 1.12; margin: 18px 0 clamp(26px, 5vw, 40px); }
-  .w-intro { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; row-gap: 14px; }
-  .w-lede { grid-column: 1 / -1; font-size: clamp(19px, 4vw, 24px); line-height: 1.45; white-space: normal; }
-  .w-count, .w-kind { font-size: 12px; line-height: 1.4; text-align: left; }
-  .w-kind { text-align: right; }
+  .w-lede { font-size: clamp(19px, 4vw, 24px); line-height: 1.45; white-space: normal; }
 
   .project {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-areas: "no kind" "card card" "title link" "desc desc";
+    grid-template-areas: "card card" "title link" "desc desc";
     column-gap: 16px;
     margin-top: clamp(48px, 9vw, 72px);
     align-items: baseline;
   }
-  .p-no { grid-area: no; } .p-kind { grid-area: kind; text-align: right; }
-  .p-no, .p-kind { font-size: 12px; line-height: 1.4; white-space: normal; }
-  .p-card { grid-area: card; margin: 14px 0 22px; padding: 7% 6% 9%; height: auto; position: relative; left: auto; top: auto; }
+  .p-card { grid-area: card; margin: 0 0 22px; padding: 7% 6% 9%; height: auto; position: relative; left: auto; top: auto; }
   .p-card img { position: static; width: 100%; box-shadow: 0 14px 16px -14px rgba(0, 0, 0, .3); }
   .p-title { grid-area: title; font-size: clamp(30px, 6.4vw, 40px); line-height: 1.2; }
   .p-link { grid-area: link; font-size: 15px; line-height: 1.4; }
   .p-desc { grid-area: desc; font-size: clamp(16px, 3.2vw, 20px); line-height: 1.45; margin-top: 8px; white-space: normal; }
 }
 
+/* ================================================================
+   Scroll animation (js/work.js sets --e / --t / --d / --m / --x on each .project; html.scroll-fx is only added
+   when motion is allowed, so without it everything is simply shown)
+   ================================================================ */
+html.scroll-fx .p-card {
+  /* the card opens like a window: a small rounded rectangle in the middle that grows to the full card */
+  clip-path: inset(calc((1 - var(--e, 0)) * 24%) calc((1 - var(--e, 0)) * 19%) calc((1 - var(--e, 0)) * 24%) round calc((1 - var(--e, 0)) * 56 * var(--u)));
+  transform-origin: 50% 30%;
+  scale: calc(1 - .07 * var(--x, 0));                           /* and settles back a little as it leaves the top */
+  opacity: calc(min(1, var(--e, 0) * 3) * (1 - .65 * var(--x, 0)));
+}
+html.scroll-fx .project.settled .p-card { clip-path: none; }    /* fully open: no clip, so the focus ring is not cut off */
+html.scroll-fx .p-card img {
+  scale: calc(1.2 - .2 * var(--e, 0));                          /* the screenshot zooms out as the card opens... */
+  translate: 0 calc((1 - var(--e, 0)) * 11% + (var(--m, .5) - .5) * -6%);   /* ...rises into place, then drifts slowly */
+}
+
+/* title: the letters rise one after another out of a clipped line */
+html.scroll-fx .p-title { overflow: hidden; padding-bottom: .16em; opacity: calc(1 - .7 * var(--x, 0)); }
+html.scroll-fx .p-title .ch {
+  display: inline-block;
+  translate: 0 calc((1 - clamp(0, calc(var(--t, 0) * 2.2 - var(--ci, 0) * .22), 1)) * 108%);
+}
+/* description and link fade up after it */
+html.scroll-fx .p-desc, html.scroll-fx .p-link {
+  opacity: calc(var(--d, 0) * (1 - .7 * var(--x, 0)));
+  translate: 0 calc((1 - var(--d, 0)) * 24 * var(--u));
+}
+html.scroll-fx .p-link { transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) {
   .p-card img, .p-link { transition: none; }
 }
