@@ -92,9 +92,11 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
   // every time Work opens, the cards start closed and open once the page has finished appearing
   function replay() {
     for (const it of items) { it.e = 0; it.x = 0; it.m = 0; it.settled = false; it.el.classList.remove('settled'); }
-    hold = performance.now() + 650;
+    // behind the preloader cover nothing should play: wait for it to lift first
+    hold = root.classList.contains('is-loading') ? Infinity : performance.now() + 650;
     kick();
   }
+  addEventListener('preloader:lift', () => { hold = performance.now() + 350; kick(); });   // the cover is on its way up
 
   let was = root.classList.contains('is-work');
   new MutationObserver(() => {

@@ -1149,9 +1149,10 @@ if (yr) yr.textContent = new Date().getFullYear();
 /* ------------------------------------------------------------------
    Boot
    ------------------------------------------------------------------ */
+function heroReady() { window.__heroReady = true; window.dispatchEvent(new Event('hero:ready')); }   // tells the preloader (js/preloader.js)
 async function boot() {
   layout();
-  if (!renderer) return;
+  if (!renderer) { heroReady(); return; }
 
   const loader = new THREE.TextureLoader();
   const load = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
@@ -1206,6 +1207,7 @@ async function boot() {
   root.classList.add('is-3d');
   ready = true;
   if (want !== xf.mode) go(want);
+  heroReady();
 }
 
 let resizeRaf = 0;
@@ -1214,4 +1216,4 @@ new ResizeObserver(() => {
   resizeRaf = requestAnimationFrame(layout);
 }).observe(hero);
 
-boot().catch((err) => console.error('hero boot failed', err));
+boot().catch((err) => { console.error('hero boot failed', err); heroReady(); });

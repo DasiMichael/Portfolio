@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Ultra&display=swap" rel="stylesheet">
   <link rel="preload" href="assets/head.png" as="image">   <!-- the head: shown at once as the fallback, and read again by the 3D layer -->
   <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/preloader.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/about.css">
   <link rel="stylesheet" href="css/work.css">
@@ -25,6 +26,9 @@
     else if (location.hash === '#work') document.documentElement.classList.add('is-work');
     else if (location.hash === '#contact') document.documentElement.classList.add('is-contact');
     else if (location.hash.indexOf('#project-') === 0) document.documentElement.classList.add('is-project');
+    /* the preloader cover shows from the first paint (css/preloader.css); js/preloader.js lifts it. If that script never runs, remove it after 10s. */
+    document.documentElement.classList.add('is-loading');
+    setTimeout(function () { var p = document.getElementById('preloader'); if (document.documentElement.classList.contains('is-loading') && p && !p.classList.contains('is-done')) { document.documentElement.classList.remove('is-loading'); p.remove(); } }, 10000);
     /* Work's scroll animation starts the cards closed. Switch that on now too (js/work.js would only do it once it has loaded,
        so the cards used to flash fully open for a moment first). If the script never gets going, show everything after 5s. */
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -37,6 +41,15 @@
   </script>
 </head>
 <body>
+  <!-- ============ Preloader (lifted by js/preloader.js) ============ -->
+  <div id="preloader" role="status" aria-label="Loading">
+    <div class="pl-top"><span class="pl-name">Dasi Michael Mauklo</span><span class="pl-role">Product designer</span></div>
+    <div class="pl-bottom">
+      <div class="pl-count" aria-hidden="true"><span id="pl-num">0</span><span class="pl-pct">%</span></div>
+      <div class="pl-bar" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+
   <!-- ============ Home view ============ -->
   <main class="hero" id="hero">
 
@@ -323,6 +336,7 @@
     </filter>
   </svg>
 
+  <script type="module" src="js/preloader.js"></script>
   <script type="module" src="js/dust.js"></script>
   <script type="module" src="js/menu.js"></script>
   <script type="module" src="js/work.js"></script>

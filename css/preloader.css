@@ -1,0 +1,60 @@
+/* ------------------------------------------------------------------
+   Preloader: a full-screen charcoal cover with a percentage that follows the real loading (js/preloader.js),
+   which lifts away like a curtain once the page, the fonts and the 3D head are ready.
+   It only exists while html.is-loading is set (an inline script in <head>, before first paint).
+   ------------------------------------------------------------------ */
+#preloader { display: none; }
+html.is-loading { overflow: hidden; }
+html.is-loading #preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 3.4vw, 56px);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  /* the lower edge is rounded while it lifts, like a curtain being drawn up */
+  border-radius: 0 0 50% 50% / 0 0 0 0;
+  transition: transform .95s var(--ease-out), border-radius .95s var(--ease-out);
+  will-change: transform;
+}
+html.is-loading #preloader.is-done { transform: translateY(-104%); border-radius: 0 0 50% 50% / 0 0 14vh 14vh; }
+
+.pl-top { display: flex; justify-content: space-between; gap: 16px; font-size: clamp(12px, 1.05vw, 16px); line-height: 1.4; }
+.pl-role { color: var(--tag); }
+
+.pl-bottom { display: grid; gap: clamp(10px, 1.4vw, 22px); }
+.pl-count {
+  display: flex;
+  align-items: baseline;
+  gap: .08em;
+  font-family: var(--font-head);
+  font-size: clamp(72px, 17vw, 300px);
+  line-height: .85;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;                                   /* shown once the display font has loaded (no fallback-font flash) */
+  transition: opacity .35s ease;
+}
+#preloader.pl-ready .pl-count { opacity: 1; }
+#preloader.is-done .pl-count { transition: none; }
+.pl-pct { font-size: .38em; color: var(--tag); }
+
+.pl-bar { position: relative; height: 2px; background: var(--line); overflow: hidden; border-radius: 2px; }
+.pl-bar i {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  /* liquid chrome: a bright sweep along a grey bar */
+  background: linear-gradient(90deg, #8a8a8a, #fff 45%, #b8b8b8 70%, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-loading #preloader { transition: opacity .3s linear; border-radius: 0; }
+  html.is-loading #preloader.is-done { transform: none; opacity: 0; }
+  .pl-count { transition: none; }
+}
