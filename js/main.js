@@ -950,7 +950,7 @@ const REVEAL = {
   home:  '.product, .designer, .pill',
   about: '.bar a, .headline span, .lede, .body, .btn, .portrait figcaption',
   work:  '.bar a, .w-headline span, .w-lede',
-  contact: '.bar a, .c-label, .c-headline span, .c-lede, .c-details > div, .c-foot > *',
+  contact: '.bar a, .c-headline span, .c-lede, .c-details > div, .c-foot > *',
   project: '.bar a, .d-back, .d-headline span, .d-lede, .d-meta > div',
 };
 function revealIn(target, skip) {
@@ -1013,7 +1013,7 @@ function measureView(mode) {                                    // headline line
 const FADE = {
   about: '.lede, .body, .btn, .portrait figcaption',
   work: '.w-lede, .p-card, .p-title, .p-desc, .p-link',
-  contact: '.c-label, .c-lede, .c-details > div, .c-foot > *',
+  contact: '.c-lede, .c-details > div, .c-foot > *',
   project: '.d-back, .d-lede, .d-meta, .d-cover, .d-body',
 };
 const fadeSel = (mode) => FADE[mode];
@@ -1194,6 +1194,14 @@ async function boot() {
     updatePill(dt);
     renderer.render(scene, camera);
   });
+  // Draw the first frame before the 3D layer is revealed: the flat fallback picture is swapped for the 3D head in a
+  // single frame (the two match in the resting pose), instead of crossfading through a half-transparent, ghosted head.
+  if (!(noHead(xf.mode) && !xf.active)) {
+    if (slotOf(xf.mode)) trackAbout();
+    updateHead(1 / 60);
+    updatePill(1 / 60);
+    renderer.render(scene, camera);
+  }
   hero.classList.add('is-3d');
   root.classList.add('is-3d');
   ready = true;

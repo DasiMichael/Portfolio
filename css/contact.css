@@ -25,16 +25,15 @@ html.is-3d #contact-head { opacity: 0; transition: opacity 0s linear .7s; }
 /* (the header's display is set in about.css, shared by all three pages, so don't override it here) */
 .contact-main, .c-details > div { display: contents; }
 
-.c-label, .c-headline, .c-lede, .c-details, .c-foot { position: absolute; }
+.c-headline, .c-lede, .c-details, .c-foot { position: absolute; }
 
-.c-label, .c-k, .c-foot-role {
+.c-k, .c-foot-role {
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: .03em;
   color: var(--tag);
   white-space: nowrap;
 }
-.c-label { left: calc(96 * var(--u)); top: calc(198.42 * var(--u)); font-size: calc(15.1 * var(--u)); line-height: calc(22 * var(--u)); }
 
 .c-headline {
   left: calc(96 * var(--u));
@@ -105,9 +104,8 @@ html.is-3d #contact-head { opacity: 0; transition: opacity 0s linear .7s; }
     margin: 0 0 0 calc((100vw - min(760px, 100vw)) / 2);
   }
   .contact-main { display: block; }
-  .c-label, .c-headline, .c-lede, .c-details, .c-foot { position: static; width: auto; }
+  .c-headline, .c-lede, .c-details, .c-foot { position: static; width: auto; }
 
-  .c-label { font-size: 13px; line-height: 1.4; }
   /* "something good." is 10.8em wide */
   .c-headline { font-size: min(76px, calc((100vw - 2 * clamp(20px, 6vw, 56px)) / 11)); line-height: 1.12; margin: 18px 0 clamp(22px, 4vw, 32px); }
   .c-lede { font-size: clamp(19px, 4vw, 24px); line-height: 1.45; }

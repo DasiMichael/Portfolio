@@ -89,7 +89,7 @@ body::before {
   position: absolute;
   pointer-events: none;
   user-select: none;
-  transition: opacity .5s ease;
+  /* no fade: it is swapped for the 3D head in one frame (see boot() in js/main.js), a crossfade shows a ghosted double head */
 }
 .fb-head   { left: calc(535.5 * var(--u)); top: calc(190.8 * var(--u)); width: calc(660.9 * var(--u)); }
 .hero.is-3d .fb { opacity: 0; }
@@ -102,7 +102,6 @@ body::before {
   height: 100%;
   pointer-events: none;
   opacity: 0;
-  transition: opacity .6s ease;
 }
 .hero.is-3d #gl { opacity: 1; }
 

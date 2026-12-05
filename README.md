@@ -23,6 +23,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   frame and scales with `--u` (one design unit in px).
 - `js/main.js`: Three.js scene. The head is relief-mapped from the PNG's silhouette and
   leans toward the pointer. The goo is procedural: 32 hairline filaments (`N_FIL`, no thick trunk) that swing out from the head and grip the button from every side, along a spring-driven curve, chrome at the root (matching the head) fading to black symbiote. It is sticky: pulled strands go taut and thin, neck down, then snap one by one (each at its own stretch, `br` in `STRANDS`), recoil into the head and the button with a bead on the broken ends, and regrow when the button comes back.
+- Loading: `assets/head.png` is preloaded and shown at once as the static fallback (`.fb-head`); `boot()` in `js/main.js` draws the first 3D frame and only then swaps the fallback for the canvas in a single frame (no crossfade, which showed a ghosted, half-transparent double head).
 - Eyes: the irises are part of `assets/head.png`, so `HEAD_FRAG` slides the picture a few pixels inside each eye
   opening toward the gaze (`uGaze`, set in `updateHead`; fades to nothing at the lids). The eyes follow the cursor a touch
   ahead of the head and wander lazily when it is idle. Strength: the `.0092, .0038` pair in `eyeShift`.
