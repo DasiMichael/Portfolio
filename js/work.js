@@ -16,7 +16,7 @@ const stage = view && view.querySelector('.work-stage');
 const projects = view ? [...view.querySelectorAll('.project')] : [];
 
 if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  root.classList.add('scroll-fx');
+  root.classList.add('scroll-fx', 'fx-ready');             // (index.html already added scroll-fx before first paint)
 
   // the title, one span per letter (the heading keeps its text for screen readers)
   for (const p of projects) {

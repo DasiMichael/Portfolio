@@ -58,7 +58,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   Scroll animation (`js/work.js` + the end of `work.css`): each project card opens like a window as it scrolls in (a clip-path that grows
   to the full card), its screenshot zooms out and drifts up, the title's letters rise one by one, and the description and link
   fade up; as a card leaves the top it shrinks and dims. Progress is eased toward the scroll position so it glides, it replays
-  every time Work opens, and it is skipped for reduced motion (everything is simply shown).
+  every time Work opens, and it is skipped for reduced motion (everything is simply shown). The `scroll-fx` class is set by the inline script in the `<head>` (before first paint, so a direct load of `#work` never flashes the cards fully open before they close); `work.js` adds `fx-ready`, and if that hasn't appeared after 5s the class is removed so the page is simply shown.
   Screenshots: `assets/work-zevib.jpg`, `assets/work-beere.jpg` (extracted from the PDF); `assets/work-qweek.jpg`, `assets/work-visionary.jpg`, `assets/work-console.jpg` (top crops of the Behance designs).
 - Case studies (`css/project.css`, `js/project.js`, `js/projects.js`): every project on Work opens its own page, `#project-<slug>`
   (`#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`), reached from the card, title link or "Explore project". One template

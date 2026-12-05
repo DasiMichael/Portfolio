@@ -154,6 +154,7 @@ html.scroll-fx .p-card img {
 }
 
 /* title: the letters rise one after another out of a clipped line */
+html.scroll-fx .p-title:not([aria-label]) { visibility: hidden; }   /* until work.js has split it into letters: no flash of the plain title */
 html.scroll-fx .p-title { overflow: hidden; padding-bottom: .16em; opacity: calc(1 - .7 * var(--x, 0)); }
 html.scroll-fx .p-title .ch {
   display: inline-block;

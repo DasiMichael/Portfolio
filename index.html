@@ -24,6 +24,12 @@
     else if (location.hash === '#work') document.documentElement.classList.add('is-work');
     else if (location.hash === '#contact') document.documentElement.classList.add('is-contact');
     else if (location.hash.indexOf('#project-') === 0) document.documentElement.classList.add('is-project');
+    /* Work's scroll animation starts the cards closed. Switch that on now too (js/work.js would only do it once it has loaded,
+       so the cards used to flash fully open for a moment first). If the script never gets going, show everything after 5s. */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('scroll-fx');
+      setTimeout(function () { if (!document.documentElement.classList.contains('fx-ready')) document.documentElement.classList.remove('scroll-fx'); }, 5000);
+    }
   </script>
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -184,7 +190,7 @@
 
         <article class="project" style="--y: 0; --card: #f5f2eb; --ip: 30">
           <a class="p-card" href="#project-zevib" data-route="project" aria-label="ZeViB, a website for digital safety">
-            <img src="assets/work-zevib.jpg" width="1800" height="1108" alt="ZeViB website: “Your space. Your rules. Know the signs.”" loading="lazy">
+            <img src="assets/work-zevib.jpg" width="1800" height="1108" alt="ZeViB website: “Your space. Your rules. Know the signs.”" decoding="async">
           </a>
           <h2 class="p-title">ZeViB</h2>
           <p class="p-desc">A safer digital world starts with awareness.</p>
