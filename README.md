@@ -77,7 +77,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   desktop, stacked under 1100px. Headline on the left, intro + email + links on the right (like Work), and a centred footer
   that is part of the page: the live 3D head sits on its avatar `<img id="contact-head">` the way it does on About (it
   looks at the cursor, and on touch screens it can be dragged around). Edit the address (currently dasimichael2002@gmail.com) in the `mailto:` link in
-  `index.html`; the LinkedIn / Dribbble / Instagram links are placeholders (`#linkedin`, ...). There is no contact form.
+  `index.html`; Behance links to behance.net/dasimichael; the LinkedIn / X (Twitter) links are still placeholders (`#linkedin`, `#x`). There is no contact form.
 - Mobile menu (`css/menu.css`, `js/menu.js`, markup at the end of `index.html`): below 1100px the inline nav on About / Work /
   Contact is replaced by a chrome hamburger button (fixed, top right). Opening it floods the screen as liquid: a chrome-edged
   blob swells out of the button, a dark one follows and fills the screen, then the links (Home, About, Work, Contact) rise
