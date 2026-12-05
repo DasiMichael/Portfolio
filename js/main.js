@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { renderProject, projectSlug, projectTitle } from './project.js';
+import { attachSymbiote } from './symbiote.js';
 
 /* ------------------------------------------------------------------
    Layout, in design units on the 1728 x 1117 frame from the PDF.
@@ -16,12 +17,24 @@ const CFG = {
   headOmega: 7.5,         // head turn speed (critically damped)
   relief: 0.2,            // relief depth as a fraction of head width
   pillOmega: 4.5,         // button glide speed (critically damped: no bounce; lower = lazier)
+  pillFollowsCursor: false, // false: the "About Me" button stays put under the headline (true brings back the chase, with the goo rope)
   fov: 20,
 };
 const DRAG = { yaw: THREE.MathUtils.degToRad(30), pitch: THREE.MathUtils.degToRad(19) };   // touch-drag range (the mouse tilt is maxYaw / maxPitch)
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STILL = new URLSearchParams(location.search).has('still');
+const BLINK_EVERY = 7;                      // seconds between blinks
+const BLINK_FREEZE = new URLSearchParams(location.search).get('blink');   // ?blink=0.6 holds the eyelids that closed (debugging)
+// 0 = open, 1 = shut: closes fast (70 ms), opens a little slower (120 ms), once every BLINK_EVERY seconds (first one after ~2.5s)
+function blinkAmount(t) {
+  if (BLINK_FREEZE !== null) return +BLINK_FREEZE || 0;
+  if (reduceMotion || STILL) return 0;
+  const p = (t - 2.5) % BLINK_EVERY;
+  if (t < 2.5 || p > 0.19) return 0;
+  const k = p < 0.07 ? p / 0.07 : 1 - (p - 0.07) / 0.12;
+  return k * k * (3 - 2 * k);
+}
 
 // Touch devices and portrait windows: static button under the text, no goo, no cursor chase.
 const mobileMQ = matchMedia('(hover: none), (max-aspect-ratio: 9/10)');
@@ -36,6 +49,8 @@ const hero   = document.getElementById('hero');
 const canvas = document.getElementById('gl');
 const pill   = document.getElementById('pill');
 const root   = document.documentElement;
+// the "About Me" button: dark symbiote tendrils reach for a pointing-hand cursor when the pointer comes near (js/symbiote.js; its options are at the top of that file)
+const pillFx = pill ? attachSymbiote(pill) : null;
 const aboutEl  = document.getElementById('about-view');
 const headSlot = document.getElementById('head');          // the About portrait <img>: the head's footprint on that page
 const footSlot = document.getElementById('contact-head');  // the Contact footer's avatar <img>: the head's footprint there
@@ -297,6 +312,7 @@ const HEAD_FRAG = /* glsl */`
   uniform sampler2D uMap;
   uniform vec3 uLight;
   uniform vec2 uGaze;                       // where the eyes look: x right, y up, each -1..1
+  uniform float uBlink;                     // 0 = eyes open, 1 = shut
   varying vec2 vUv;
   varying vec3 vNormalRot;
   varying vec3 vNormalRest;
@@ -313,8 +329,22 @@ const HEAD_FRAG = /* glsl */`
     float m = 1. - smoothstep(.35, 1., length((uv - c) / vec2(.062, .028)));
     return uGaze * vec2(.0092, .0038) * m;
   }
+  // A blink is another local warp, and only the eyelid moves: the upper lid comes down over the eye (a thin band of skin
+  // above the opening is squeezed down with it, ending well below the brow, so the brows stay exactly where they are)
+  // while the eye itself is squashed into the shrinking gap below the lid.
+  float blinkY(vec2 uv, vec2 c) {
+    float mx = 1. - smoothstep(.55, 1., abs(uv.x - c.x) / .07);
+    float top = c.y + .026, bot = c.y - .022, band = top + .018;
+    float lid = mix(top, bot, uBlink * mx);
+    float y = uv.y;
+    if (y >= band) return y;                                                       // brow and forehead: untouched
+    if (y >= lid) return top + (y - lid) * (band - top) / max(band - lid, 1e-4);   // the lid's skin, squeezed
+    if (y > bot) return bot + (y - bot) * (top - bot) / max(lid - bot, 1e-4);      // the eye, squashed
+    return y;
+  }
   void main() {
     vec2 suv = vUv - eyeShift(vUv, EYE_L) - eyeShift(vUv, EYE_R);
+    suv.y += (blinkY(vUv, EYE_L) - vUv.y) + (blinkY(vUv, EYE_R) - vUv.y);
     vec4 c = texture2D(uMap, suv);
     if (c.a < 0.01) discard;
     vec3 nr = normalize(vNormalRot), n0 = normalize(vNormalRest);
@@ -584,6 +614,7 @@ function updateHead(dt) {
   smoothDamp(eyeLook.x, gx, 13, dt);
   smoothDamp(eyeLook.y, gy, 13, dt);
   headMat.uniforms.uGaze.value.set(eyeLook.x.v, eyeLook.y.v);
+  headMat.uniforms.uBlink.value = blinkAmount(time);
   smoothDamp(headLook.yaw,   yaw,   CFG.headOmega, dt);
   smoothDamp(headLook.pitch, pitch, CFG.headOmega, dt);
   smoothDamp(headLook.roll,  roll,  CFG.headOmega, dt);
@@ -598,7 +629,9 @@ function updatePill(dt) {
   restPillWorld(restPill);
   if (!pillState.ready) { pillState.p.copy(restPill); pillState.ready = true; }
 
-  const chasing = pointer.active && !mobile && !reduceMotion && xf.mode === 'home';
+  // The button stays put (the tendrils that reach for the cursor are js/symbiote.js, an overlay on the button).
+  // CFG.pillFollowsCursor brings back the old behaviour: the button chases the cursor, tethered to the head by liquid metal.
+  const chasing = CFG.pillFollowsCursor && pointer.active && !mobile && !reduceMotion && xf.mode === 'home';
   if (chasing) target.set(pointer.x - view.w / 2, view.h / 2 - pointer.y);
   else target.copy(restPill);
   smoothDamp(reveal, chasing ? 1 : 0, 5.5, dt);
@@ -634,7 +667,7 @@ function updatePill(dt) {
     updateGoo(L, L0, Math.hypot(pillState.v.x, pillState.v.y), reveal.v, dt);
   } else {
     resetGoo();
-    rootSnap = true;                                           // next growth starts fresh at the nearest point
+    rootSnap = true;                                         // next growth starts fresh at the nearest point
     sag.x.v = sag.y.v = sag.x.vel = sag.y.vel = 0;
   }
 
@@ -1137,6 +1170,7 @@ async function boot() {
       uDisp: { value: 1 },
       uRot: { value: new THREE.Matrix3() },
       uGaze: { value: new THREE.Vector2() },
+      uBlink: { value: 0 },
       uLight: { value: new THREE.Vector3(0.35, 0.55, 0.75).normalize() },
     },
     vertexShader: HEAD_VERT, fragmentShader: HEAD_FRAG,

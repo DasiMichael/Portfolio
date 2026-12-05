@@ -1,0 +1,28 @@
+/* ------------------------------------------------------------------
+   Design tokens: the one place for the site's colours, type, motion and design unit.
+   Every page stylesheet reads these; change a value here and it changes everywhere.
+   (Linked first in index.html. Page-specific values, such as the chrome-metal gradients in menu.css, stay in their file.)
+   ------------------------------------------------------------------ */
+:root {
+  /* colour */
+  --bg: #202020;            /* page background (dusty charcoal) */
+  --ink: #fff;              /* primary text, focus rings, underlines */
+  --body: #ececf0;          /* long-form text on case studies */
+  --tag: #b0b0b8;           /* secondary text: nav links, labels, captions */
+  --mute: #a3a3a3;          /* About page body text */
+  --dim: #9a9a9a;           /* About page portrait caption */
+  --foot: #8d8d95;          /* quietest text: footers, inactive menu links */
+  --line: rgba(255, 255, 255, .11);
+
+  /* type */
+  --font-head: "Ultra", "Alfa Slab One", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* motion */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);        /* things settling into place */
+  --ease-spring: cubic-bezier(.2, .9, .3, 1.3);   /* buttons: a small overshoot */
+
+  /* design unit: pages are laid out on a 1728-wide frame, so 1 unit = viewport width / 1728.
+     Each page sets its own --u from this (below 1100px they switch to 1px for a stacked flow). */
+  --frame-u: calc(100vw / 1728);
+}

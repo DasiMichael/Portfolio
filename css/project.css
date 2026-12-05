@@ -5,7 +5,6 @@
    Under 1100px it becomes a stacked flow, like the other pages. main.js shows it with html.is-project.
    ------------------------------------------------------------------ */
 .detail {
-  --tag: #b0b0b8;
   display: none;
   position: relative;
   z-index: 1;
@@ -14,7 +13,7 @@ html.is-project .detail { display: block; }
 html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothing to do here */
 
 .detail-stage {
-  --u: calc(100vw / 1728);
+  --u: var(--frame-u);
   position: relative;
   width: 100%;
   padding-bottom: calc(110 * var(--u));
@@ -34,14 +33,14 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
   color: var(--tag);
   transition: color .25s ease;
 }
-.d-back span { display: inline-block; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
-.d-back:hover, .d-back:focus-visible { color: #fff; }
+.d-back span { display: inline-block; transition: transform .3s var(--ease-out); }
+.d-back:hover, .d-back:focus-visible { color: var(--ink); }
 .d-back:hover span, .d-back:focus-visible span { transform: translateX(calc(-5 * var(--u))); }
 
 .d-headline {
   left: calc(96 * var(--u));
   top: calc(243.96 * var(--u));
-  font-family: "Ultra", "Alfa Slab One", Georgia, serif;
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: calc(88.6 * var(--u));
   line-height: calc(98.7 * var(--u));
@@ -98,13 +97,13 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
 /* ---- sections ---- */
 .d-sec { display: grid; grid-template-columns: calc(520 * var(--u)) 1fr; column-gap: calc(96 * var(--u)); align-items: start; margin-top: calc(170 * var(--u)); }
 .d-h {
-  font-family: "Ultra", "Alfa Slab One", Georgia, serif;
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: calc(42.5 * var(--u));
   line-height: calc(50 * var(--u));
 }
 .d-text { max-width: calc(820 * var(--u)); padding-top: calc(6 * var(--u)); }
-.d-text p { font-size: calc(25 * var(--u)); line-height: calc(40 * var(--u)); color: #ececf0; }
+.d-text p { font-size: calc(25 * var(--u)); line-height: calc(40 * var(--u)); color: var(--body); }
 .d-text p + p { margin-top: calc(24 * var(--u)); color: var(--tag); }
 
 /* approach: three points under hairlines */
@@ -156,7 +155,7 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, .35) transparent;
 }
-.d-scroll-in:focus-visible { outline: 2px solid #fff; outline-offset: calc(6 * var(--u)); }
+.d-scroll-in:focus-visible { outline: 2px solid var(--ink); outline-offset: calc(6 * var(--u)); }
 .d-scroll .d-scroll-in img { box-shadow: none; }
 .d-hint {
   position: absolute;
@@ -165,7 +164,7 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
   padding: calc(9 * var(--u)) calc(18 * var(--u));
   border-radius: 999px;
   background: rgba(16, 16, 20, .82);
-  color: #fff;
+  color: var(--ink);
   font-size: max(11px, calc(14 * var(--u)));
   line-height: 1.4;
   pointer-events: none;
@@ -187,19 +186,19 @@ html.sr-fx .d-full.d-scroll.sr img { scale: 1; transition: none; }
   border-bottom: 1px solid rgba(255, 255, 255, .16);
 }
 .d-next-k { flex: 0 0 calc(520 * var(--u)); font-size: calc(17 * var(--u)); color: var(--tag); text-transform: uppercase; letter-spacing: .03em; transition: color .3s ease; }
-.d-next-t { flex: 1; font-family: "Ultra", "Alfa Slab One", Georgia, serif; font-size: calc(88.6 * var(--u)); line-height: calc(98.7 * var(--u)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.d-next-a { font-size: calc(56 * var(--u)); line-height: 1; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.d-next-t { flex: 1; font-family: var(--font-head); font-size: calc(88.6 * var(--u)); line-height: calc(98.7 * var(--u)); transition: transform .5s var(--ease-out); }
+.d-next-a { font-size: calc(56 * var(--u)); line-height: 1; transition: transform .5s var(--ease-out); }
 .d-next:hover .d-next-t, .d-next:focus-visible .d-next-t { transform: translateX(calc(18 * var(--u))); }
 .d-next:hover .d-next-a, .d-next:focus-visible .d-next-a { transform: translate(calc(8 * var(--u)), calc(-8 * var(--u))); }
-.d-next:hover .d-next-k, .d-next:focus-visible .d-next-k { color: #fff; }
-.d-next:focus-visible { outline: 2px solid #fff; outline-offset: calc(8 * var(--u)); }
-.d-foot { margin-top: calc(70 * var(--u)); text-align: center; font-size: max(11px, calc(14 * var(--u))); line-height: calc(22 * var(--u)); color: #8d8d95; }
+.d-next:hover .d-next-k, .d-next:focus-visible .d-next-k { color: var(--ink); }
+.d-next:focus-visible { outline: 2px solid var(--ink); outline-offset: calc(8 * var(--u)); }
+.d-foot { margin-top: calc(70 * var(--u)); text-align: center; font-size: max(11px, calc(14 * var(--u))); line-height: calc(22 * var(--u)); color: var(--foot); }
 
 /* ---- reveal on scroll (js/project.js adds html.sr-fx and .sr-in; without them everything is simply shown) ---- */
 html.sr-fx .sr {
   opacity: 0;
   translate: 0 calc(46 * var(--u));
-  transition: opacity .9s ease, translate 1s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity .9s ease, translate 1s var(--ease-out);
   transition-delay: calc(var(--si, 0) * 110ms);
 }
 html.sr-fx .sr.sr-in { opacity: 1; translate: 0 0; }
@@ -207,11 +206,11 @@ html.sr-fx .sr.sr-in { opacity: 1; translate: 0 0; }
 html.sr-fx .d-cover.sr, html.sr-fx .d-full.sr, html.sr-fx .d-crop.sr {
   translate: 0 0;
   clip-path: inset(12% 9% round calc(48 * var(--u)));
-  transition: opacity .6s ease, clip-path 1.2s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity .6s ease, clip-path 1.2s var(--ease-out);
   transition-delay: calc(var(--si, 0) * 120ms);
 }
 html.sr-fx .d-cover.sr.sr-in, html.sr-fx .d-full.sr.sr-in, html.sr-fx .d-crop.sr.sr-in { clip-path: inset(0 round 0); }
-html.sr-fx .d-cover.sr img, html.sr-fx .d-full.sr img { scale: 1.14; transition: scale 1.6s cubic-bezier(.2, .8, .2, 1); transition-delay: inherit; }
+html.sr-fx .d-cover.sr img, html.sr-fx .d-full.sr img { scale: 1.14; transition: scale 1.6s var(--ease-out); transition-delay: inherit; }
 html.sr-fx .d-cover.sr.sr-in img, html.sr-fx .d-full.sr.sr-in img { scale: 1; }
 
 /* ================================================================

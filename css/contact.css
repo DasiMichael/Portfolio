@@ -6,7 +6,6 @@
    Lives in index.html as #contact-view; main.js shows it with html.is-contact.
    ------------------------------------------------------------------ */
 .contact {
-  --tag: #b0b0b8;
   display: none;
   position: relative;
   z-index: 1;
@@ -18,7 +17,7 @@ html.is-contact .hero .stage, html.is-contact .hero .pill { visibility: hidden; 
 html.is-3d #contact-head { opacity: 0; transition: opacity 0s linear .7s; }
 
 .contact-stage {
-  --u: calc(100vw / 1728);
+  --u: var(--frame-u);
   position: relative;
   width: 100%;
   height: calc(960 * var(--u));
@@ -40,7 +39,7 @@ html.is-3d #contact-head { opacity: 0; transition: opacity 0s linear .7s; }
 .c-headline {
   left: calc(96 * var(--u));
   top: calc(243.96 * var(--u));
-  font-family: "Ultra", "Alfa Slab One", Georgia, serif;
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: calc(88.6 * var(--u));
   line-height: calc(98.7 * var(--u));
@@ -65,7 +64,7 @@ html.is-3d #contact-head { opacity: 0; transition: opacity 0s linear .7s; }
 .c-details > div { display: block; }
 .c-details > div + div { margin-top: calc(34 * var(--u)); }
 .c-email, .c-social a {
-  color: #fff;
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: .2em;
@@ -92,7 +91,7 @@ html.is-3d #contact-head { opacity: 0; transition: opacity 0s linear .7s; }
   -webkit-user-drag: none;
 }
 .c-foot-role { margin-top: calc(18 * var(--u)); font-size: max(11px, calc(13.3 * var(--u))); line-height: calc(20 * var(--u)); }
-.c-foot-copy { margin-top: calc(6 * var(--u)); font-size: max(11px, calc(14 * var(--u))); line-height: calc(22 * var(--u)); color: #8d8d95; }
+.c-foot-copy { margin-top: calc(6 * var(--u)); font-size: max(11px, calc(14 * var(--u))); line-height: calc(22 * var(--u)); color: var(--foot); }
 
 /* ================================================================
    Narrower than 1100px: stacked flow

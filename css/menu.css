@@ -29,11 +29,11 @@ html.menu-open { overflow: hidden; }
   -webkit-tap-highlight-color: transparent;
   background: linear-gradient(180deg, #f3f3f3 0%, #a0a0a0 13%, #4d4d4d 34%, #262626 55%, #5a5a5a 77%, #b9b9b9 92%, #ececec 100%);
   box-shadow: 0 0 0 1.5px rgba(236, 236, 236, .85), 0 6px 14px rgba(0, 0, 0, .45), inset 0 1px 1px rgba(255, 255, 255, .55);
-  transition: transform .35s cubic-bezier(.2, .9, .3, 1.3), filter .3s ease;
-  animation: burger-in .55s cubic-bezier(.2, .8, .2, 1) .2s both;
+  transition: transform .35s var(--ease-spring), filter .3s ease;
+  animation: burger-in .55s var(--ease-out) .2s both;
 }
 .burger:active { transform: scale(.92); }
-.burger:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.burger:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @keyframes burger-in { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
 
 .burger-bars { position: absolute; inset: 0; filter: url(#goo); }
@@ -45,7 +45,7 @@ html.menu-open { overflow: hidden; }
   height: 2.6px;
   margin: -1.3px 0 0 -9.5px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--ink);
   transition: transform .5s cubic-bezier(.7, 0, .2, 1), opacity .3s ease;
 }
 .burger-bars i:nth-child(1) { transform: translateY(-6.5px); }
@@ -104,10 +104,10 @@ html.menu-open { overflow: hidden; }
 .menu-nav a {
   display: block;
   width: fit-content;
-  font-family: "Ultra", "Alfa Slab One", Georgia, serif;
+  font-family: var(--font-head);
   font-size: clamp(46px, 15.5vw, 96px);
   line-height: 1.12;
-  color: #9d9da6;
+  color: var(--foot);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   opacity: 0;
@@ -117,11 +117,11 @@ html.menu-open { overflow: hidden; }
 .menu.open .menu-nav a {
   opacity: 1;
   translate: 0 0;
-  transition: opacity .45s ease, translate .7s cubic-bezier(.2, .8, .2, 1), color .2s ease;
+  transition: opacity .45s ease, translate .7s var(--ease-out), color .2s ease;
   transition-delay: calc(.4s + var(--i, 0) * 75ms);
 }
-.menu-nav a:active, .menu-nav a:focus-visible, .menu-nav a[aria-current="page"] { color: #fff; }
-.menu-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+.menu-nav a:active, .menu-nav a:focus-visible, .menu-nav a[aria-current="page"] { color: var(--ink); }
+.menu-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
 .menu-nav a[aria-current="page"]::after {              /* a small chrome bead marks the page you are on */
   content: "";
   display: inline-block;
@@ -141,7 +141,7 @@ html.menu-open { overflow: hidden; }
   line-height: 1.6;
   letter-spacing: .03em;
   text-transform: uppercase;
-  color: #8d8d95;
+  color: var(--foot);
   opacity: 0;
   transition: opacity .2s ease;
 }

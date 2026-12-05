@@ -4,12 +4,7 @@
    the layout is a normal stacked flow instead.
    ------------------------------------------------------------------ */
 :root {
-  --bg: #202020;
-  --ink: #fff;
-  --mute: #a3a3a3;
-  --dim: #9a9a9a;
-  --line: rgba(255, 255, 255, .11);
-  --hu: var(--u);              /* the home page's design unit, kept readable inside the About frame (which redefines --u) */
+  --hu: var(--u);            /* the home page's design unit, kept readable inside the About frame (which redefines --u) */
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -18,7 +13,7 @@ html { background: var(--bg); }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -54,7 +49,7 @@ html.is-3d #head { opacity: 0; transition: opacity 0s linear .7s; }
    Desktop: absolute positions measured from the design
    ================================================================ */
 .about-stage {
-  --u: calc(100vw / 1728);        /* viewport width, like the home page, so the two line up exactly */
+  --u: var(--frame-u);        /* viewport width, like the home page, so the two line up exactly */
   position: relative;
   width: 100%;
   height: calc(880 * var(--u));
@@ -75,28 +70,28 @@ html.is-3d #head { opacity: 0; transition: opacity 0s linear .7s; }
   top: calc((56.2 - 14) * var(--u));
   font-size: calc(18 * var(--u));
   line-height: calc(28 * var(--u));
-  color: #b9b9b9;
+  color: var(--tag);
   transition: color .2s ease;
 }
-.nav a:hover { color: #fff; }
+.nav a:hover { color: var(--ink); }
 .nav a:nth-child(1) { left: calc(1372.6 * var(--u)); }
 .nav a:nth-child(2) { left: calc(1472.6 * var(--u)); }
 .nav a:nth-child(3) { left: calc(1564 * var(--u)); }
-.nav a[aria-current="page"] { top: calc((52.3 - 14) * var(--u)); color: #fff; }   /* the current page sits a touch higher, underlined */
+.nav a[aria-current="page"] { top: calc((52.3 - 14) * var(--u)); color: var(--ink); }   /* the current page sits a touch higher, underlined */
 .nav a[aria-current="page"]::after {
   content: "";
   position: absolute;
   left: 0; right: 0;
   top: calc((72.7 - (52.3 - 14)) * var(--u));
   height: max(1px, calc(1.6 * var(--u)));
-  background: #fff;
+  background: var(--ink);
 }
 
 /* intro */
 .headline {
   left: calc(97.4 * var(--u));
   top: calc(250.8 * var(--u));
-  font-family: "Ultra", "Alfa Slab One", Georgia, serif;
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: calc(105.3 * var(--u));
   line-height: calc(119.5 * var(--u));
@@ -140,12 +135,12 @@ html.is-3d #head { opacity: 0; transition: opacity 0s linear .7s; }
   display: grid;
   place-items: center;
   border-radius: inherit;
-  transition: transform .35s cubic-bezier(.2, .9, .3, 1.3), filter .35s ease;
+  transition: transform .35s var(--ease-spring), filter .35s ease;
   filter: drop-shadow(0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .45));
 }
 .btn:hover .btn-inner, .btn:focus-visible .btn-inner { transform: scale(1.05); filter: drop-shadow(0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, .55)) brightness(1.08); }
 .btn:active .btn-inner { transform: scale(.98); }
-.btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .btn-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .btn-label {
   position: relative;

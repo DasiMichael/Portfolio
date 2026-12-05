@@ -1,6 +1,6 @@
 # Portfolio — Hero
 
-Page 1 of the portfolio: chrome head that looks at the cursor, plus an "About Me" button that sits under the text and chases the cursor on hover. On hover, liquid metal swells out of the nearest part of the head, darkens into symbiote goo, and stretches to the button. It is absorbed back into the head when the cursor leaves.
+Page 1 of the portfolio: chrome head that looks at the cursor, plus an "About Me" button that sits under the text and stays put. When the pointer comes within 240px of the button, liquid-metal symbiote tendrils (`js/symbiote.js`) melt out of the button's own face and reach for the pointer, which turns into a white pointing hand with a dark outline. Each strand takes the colour of the part of the button it grows from (read from the button's SVG artwork, `color: 'auto'`). Once they have hold, the strands drag the hand toward the button (the real pointer can't be moved, so the hand is drawn by the script and the system cursor is hidden while it is near; `drag`, `dragReach`, `dragSpeed`); a click while the hand rests on the button presses the button. Leave the zone and the hand is flung back to the pointer. Strands bow and sway while loose, go taut and thin as the hand pulls away, snap past a stretch limit (or when the pointer leaves) and whip back into the button; some have thin side-filaments. `symbiote.js` is a standalone module: `attachSymbiote(anyButton, options)` draws on its own canvas placed just above the button and only reads the button's bounding box (and its `<svg>` for colour), so it drops onto any button; the options (max strands, proximity radius, max stretch, slack, wave, snap speed, colour, melt, layer, colorAt, drag, ...) are listed with comments in `DEFAULTS` at the top of the file and can be changed live through the returned `config`. Skipped for touch and reduced motion. `pillFollowsCursor` in `CFG` (`js/main.js`) switches on the old behaviour instead: the button chases the cursor, tethered to the head by liquid metal.
 
 ## Run it
 
@@ -16,6 +16,9 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
 
 ## Files
 
+- `css/tokens.css`: the design tokens, linked first: colours (`--bg`, `--ink`, `--body`, `--tag`, `--mute`, `--dim`, `--foot`),
+  the two font stacks (`--font-head` Ultra, `--font-body` Inter), the two easings (`--ease-out`, `--ease-spring`) and the
+  1728-frame unit (`--frame-u`, which each page sets as its `--u`). Change a value there and it changes on every page.
 - `index.html`, `css/style.css`: the page. Everything sits on the 1728x1117 design
   frame and scales with `--u` (one design unit in px).
 - `js/main.js`: Three.js scene. The head is relief-mapped from the PNG's silhouette and
@@ -28,6 +31,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   tiny motes over it on a canvas behind the hero (`#dust`). They twinkle and shift slightly with the pointer. On desktop
   the cursor parts the dust, drags it along a little when it moves and lights the motes it passes; on touch screens a
   finger does the same and a tap puffs the dust outward. Reduced motion: still, no reaction.
+- Blink: every 7 seconds (`BLINK_EVERY` in `js/main.js`; first blink about 2.5s after load) the head blinks: `uBlink` in `HEAD_FRAG` brings only the upper eyelid down over each eye (a thin band of skin above the opening is squeezed down with it and the eye is squashed into the closing gap; the brows and the rest of the face don't move), 70 ms shut, 120 ms open. Skipped for reduced motion; `?blink=1` holds the eyes shut for debugging.
 - Touch: the head is a trackball. A finger that starts on the head and drags (in a circle, if you like) turns it up to
   30 deg / 19 deg (`DRAG` in `js/main.js`, the eyes follow) while it stays exactly in place, and it eases back on release.
   That touch doesn't scroll the page; touches elsewhere do.
