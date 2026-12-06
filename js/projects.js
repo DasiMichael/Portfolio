@@ -9,7 +9,8 @@
 // overview / challenge (paragraphs), approach (3 points), outcome (paragraphs),
 // image (the cover: src/width/height/alt, also used on the Work page's card).
 //
-// "The full design" section: either `full` (a tall design, a whole page: it scrolls inside its frame) or, when there is no
+// "The full design" section: either `full` (a tall design, a whole page: it scrolls inside its frame; add `phone: true` to
+// hold a mobile page inside a phone) or, when there is no
 // `full`, the cover image shown whole. `crops` are the pictures under it: a crop is either { src, width, height, alt, wide }
 // (a slice of the design, kept in its own proportions) or { x, y, zoom, wide } (the cover zoomed into: x / y are the point
 // to zoom into, in % of the image). `wide` spans both columns.
@@ -153,6 +154,35 @@ export const PROJECTS = [
     ],
     outcome: [
       'A landing page that makes a hard idea easy to follow: promise first, then the problem, then the way in. The dark, glowing style gives the product a clear identity.',
+    ],
+  },
+  {
+    slug: 'anfani',
+    title: 'Anfani',
+    tagline: 'Opportunities that fit your goals, in your pocket.',
+    card: '#fbe3a0', ip: 25,
+    image: { src: 'assets/work-anfani.jpg', width: 1400, height: 875, alt: 'Anfani on three phones: “Find Fellowships That Perfectly Fit Your Goals”, the feature cards and the pricing' },
+    meta: [['Role', 'Product and visual design'], ['Type', 'Mobile web app'], ['By', 'Beere Softwares'], ['Platform', 'Mobile web and Android']],
+    overview: [
+      'Anfani is an AI-powered matching platform for scholarships, fellowships, grants, internships, accelerators and competitions. Every opportunity is verified, the matching is personalised, and it is free to start. This case study shows it where most of its people will meet it: on a phone.',
+    ],
+    challenge: [
+      'Finding the right opportunity is slow and scattered. Listings sit across dozens of sites, some are out of date, a few are scams, and deadlines slip by unnoticed.',
+      'The product had to make that search feel light and trustworthy on a small screen, and get someone from the first headline to the first match without reading a manual.',
+    ],
+    approach: [
+      ['One promise, up front', '“Find Fellowships That Perfectly Fit Your Goals” opens the page, with the highlighted word changing as it types. Two clear actions sit right under it, Get Started and Download on Play Store, so the thumb always has an obvious next move.'],
+      ['Six features, six colours', 'Opportunity Discovery, Smart Reminder, AI Support, Personalised Experience, Verified Opportunity and Opportunity Management each get their own colour, an icon badge and a bold hand-drawn shape. The cards stack in a single column, so every one reads as its own idea.'],
+      ['Plain, honest pricing', 'Free at $0 a month lists exactly what you get. Pro and Enterprise are marked Coming Soon, with the extras they will add, so nobody has to guess what is paid and what is not.'],
+    ],
+    full: { src: 'assets/anfani-full.jpg', width: 780, height: 12364, alt: 'The full Anfani mobile page in light mode, from the hero to the footer', phone: true },
+    crops: [
+      { src: 'assets/anfani-d1.jpg', width: 1400, height: 700, alt: 'Three phones showing Anfani’s feature cards: Smart Reminder System, AI Support System, Personalized Experience and Verified Opportunity System', wide: true },
+      { src: 'assets/anfani-d2.jpg', width: 1400, height: 1050, alt: 'Two phones showing Anfani’s pricing: the Free plan, and the Pro and Enterprise plans marked Coming Soon' },
+      { src: 'assets/anfani-d3.jpg', width: 1400, height: 1050, alt: 'Two phones showing Anfani’s Our Features section and its dark footer with sections and socials' },
+    ],
+    outcome: [
+      'A mobile-first front door that says what Anfani does in one line, shows the whole product in six colourful cards, and keeps the offer simple: start free, with more on the way.',
     ],
   },
 ];

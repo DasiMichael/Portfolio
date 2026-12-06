@@ -14,7 +14,7 @@ html.is-work .hero { visibility: hidden; }          /* the 3D layer has nothing 
 
 .work-stage {
   --u: var(--frame-u);
-  --n: 5;                                    /* number of projects: each adds 1000 units to the frame */
+  --n: 6;                                   /* number of projects: each adds 1000 units to the frame */
   position: relative;
   width: 100%;
   height: calc((552 + 1000 * var(--n)) * var(--u));

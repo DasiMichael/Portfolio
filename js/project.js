@@ -43,7 +43,17 @@ export function renderProject(slug) {
 
       <section class="d-wide">
         <h2 class="d-h sr">The full design</h2>
-        ${p.full ? `
+        ${p.full && p.full.phone ? `
+        <figure class="d-full d-scroll d-phone sr" style="--card: ${p.card}">
+          <div class="d-device">
+            <div class="d-island" aria-hidden="true"></div>
+            <div class="d-status" aria-hidden="true"><span>9:41</span></div>
+            <div class="d-scroll-in" tabindex="0" role="region" aria-label="${esc(p.title)}: the full mobile page, scrollable">
+              <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy">
+            </div>
+          </div>
+          <figcaption class="d-hint" aria-hidden="true">Scroll inside the phone ↓</figcaption>
+        </figure>` : p.full ? `
         <figure class="d-full d-scroll sr" style="--card: ${p.card}">
           <div class="d-scroll-in" tabindex="0" role="region" aria-label="${esc(p.title)}: the full design, scrollable">
             <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy">
