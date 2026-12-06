@@ -19,8 +19,17 @@
   <link rel="stylesheet" href="css/project.css">
   <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/theme.css">
 
   <script>
+    /* theme: dark unless the visitor chose light with the round button (remembered in localStorage). Set before first paint so
+       nothing flashes; js/theme.js takes over from here. */
+    (function () {
+      var t = 'dark';
+      try { if (localStorage.getItem('theme') === 'light') t = 'light'; } catch (e) {}
+      document.documentElement.dataset.theme = t;
+      if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ebe9e4');
+    })();
     /* deep links: open straight onto the About / Work / Contact view (set before first paint so there is no flash of the hero) */
     if (location.hash === '#about') document.documentElement.classList.add('is-about');
     else if (location.hash === '#work') document.documentElement.classList.add('is-work');
@@ -347,6 +356,12 @@
     </nav>
     <p class="menu-foot">Dasi Michael Mauklo<br>Product designer</p>
   </div>
+  <!-- ============ Theme toggle (dark / light): js/theme.js, css/theme.css ============ -->
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">
+    <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
+  </button>
+
   <!-- goo: melts the burger's three bars into one another -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="goo" x="-20%" y="-20%" width="140%" height="140%">
@@ -356,6 +371,7 @@
   </svg>
 
   <script type="module" src="js/preloader.js"></script>
+  <script type="module" src="js/theme.js"></script>
   <script type="module" src="js/dust.js"></script>
   <script type="module" src="js/menu.js"></script>
   <script type="module" src="js/work.js"></script>

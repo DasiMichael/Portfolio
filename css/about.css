@@ -127,6 +127,7 @@ html.is-3d #head { opacity: 0; transition: opacity 0s linear .7s; }
   height: var(--bh);
   border-radius: 999px;
   display: block;
+  color: #fff;                       /* the chrome button is dark in both themes, so its label stays white */
   -webkit-tap-highlight-color: transparent;
 }
 .btn-inner {

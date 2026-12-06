@@ -2,9 +2,15 @@
    Design tokens: the one place for the site's colours, type, motion and design unit.
    Every page stylesheet reads these; change a value here and it changes everywhere.
    (Linked first in index.html. Page-specific values, such as the chrome-metal gradients in menu.css, stay in their file.)
+
+   Two themes: dark (the default, dusty charcoal) and light (warm paper). <html data-theme="dark|light"> picks one; it is set
+   before first paint by the inline script in index.html and flipped by js/theme.js (the round button, bottom right).
+   Only things that change with the theme live in the two blocks below. The chrome buttons, the phone mockups and the
+   project cards keep their own colours in both.
    ------------------------------------------------------------------ */
 :root {
-  /* colour */
+  /* colour: dark (default) */
+  color-scheme: dark;
   --bg: #202020;            /* page background (dusty charcoal) */
   --ink: #fff;              /* primary text, focus rings, underlines */
   --body: #ececf0;          /* long-form text on case studies */
@@ -12,7 +18,20 @@
   --mute: #a3a3a3;          /* About page body text */
   --dim: #9a9a9a;           /* About page portrait caption */
   --foot: #8d8d95;          /* quietest text: footers, inactive menu links */
-  --line: rgba(255, 255, 255, .11);
+  --line: rgba(255, 255, 255, .11);          /* the preloader's bar track */
+  --rule: rgba(255, 255, 255, .16);          /* hairlines between case-study sections */
+  --menu-fill: radial-gradient(130% 90% at 80% 0%, #262626, #141414 70%);   /* the mobile menu's flood */
+  --bead: linear-gradient(180deg, #fff, #8a8a8a);                          /* the dot after the current page in that menu */
+  --bar: linear-gradient(90deg, #8a8a8a, #fff 45%, #b8b8b8 70%, #fff);     /* the preloader's liquid-chrome bar */
+  --ring: rgba(255, 255, 255, .6);           /* the rings the chrome buttons send out on touch screens */
+  --ring-glow: rgba(255, 255, 255, .22);
+  --haze: rgba(236, 228, 214, .035);         /* the faint warm haze behind the head */
+  --vignette: rgba(0, 0, 0, .26);            /* the soft darkening toward the edges */
+  /* fine speckled grain: light specks on the dark page */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .84 0 0 0 0 .78 1.1 0 0 0 -.74'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* the round chrome button (menu burger, theme toggle) */
+  --chrome-round: linear-gradient(180deg, #f3f3f3 0%, #a0a0a0 13%, #4d4d4d 34%, #262626 55%, #5a5a5a 77%, #b9b9b9 92%, #ececec 100%);
 
   /* type */
   --font-head: "Ultra", "Alfa Slab One", Georgia, serif;
@@ -25,4 +44,27 @@
   /* design unit: pages are laid out on a 1728-wide frame, so 1 unit = viewport width / 1728.
      Each page sets its own --u from this (below 1100px they switch to 1px for a stacked flow). */
   --frame-u: calc(100vw / 1728);
+}
+
+/* colour: light (warm paper). Text contrast on --bg: ink 16:1, body 12:1, tag 5.4:1, mute 6:1, dim 4.7:1, foot 4.6:1 */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ebe9e4;
+  --ink: #141414;
+  --body: #26262b;
+  --tag: #5c5c64;
+  --mute: #55555c;
+  --dim: #66666d;
+  --foot: #66666e;
+  --line: rgba(0, 0, 0, .12);
+  --rule: rgba(0, 0, 0, .16);
+  --menu-fill: radial-gradient(130% 90% at 80% 0%, #f4f2ed, #e4e1da 70%);
+  --bead: linear-gradient(180deg, #5a5a5a, #121212);
+  --bar: linear-gradient(90deg, #2a2a2a, #8e8e8e 45%, #3c3c3c 70%, #9a9a9a);
+  --ring: rgba(20, 20, 20, .45);
+  --ring-glow: rgba(20, 20, 20, .14);
+  --haze: rgba(255, 252, 244, .55);
+  --vignette: rgba(70, 58, 40, .12);
+  /* the same grain, as dark specks on the paper */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .21 0 0 0 0 .17 1 0 0 0 -.68'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
 }

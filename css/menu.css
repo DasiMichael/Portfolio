@@ -27,7 +27,7 @@ html.menu-open { overflow: hidden; }
   border-radius: 50%;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(180deg, #f3f3f3 0%, #a0a0a0 13%, #4d4d4d 34%, #262626 55%, #5a5a5a 77%, #b9b9b9 92%, #ececec 100%);
+  background: var(--chrome-round);
   box-shadow: 0 0 0 1.5px rgba(236, 236, 236, .85), 0 6px 14px rgba(0, 0, 0, .45), inset 0 1px 1px rgba(255, 255, 255, .55);
   transition: transform .35s var(--ease-spring), filter .3s ease;
   animation: burger-in .55s var(--ease-out) .2s both;
@@ -45,7 +45,7 @@ html.menu-open { overflow: hidden; }
   height: 2.6px;
   margin: -1.3px 0 0 -9.5px;
   border-radius: 2px;
-  background: var(--ink);
+  background: #fff;                                    /* the button is dark chrome in both themes */
   transition: transform .5s cubic-bezier(.7, 0, .2, 1), opacity .3s ease;
 }
 .burger-bars i:nth-child(1) { transform: translateY(-6.5px); }
@@ -87,7 +87,7 @@ html.menu-open { overflow: hidden; }
   margin: calc(var(--R) * -1 - var(--e)) 0 0 calc(var(--R) * -1 - var(--e));
   background: linear-gradient(160deg, #f5f5f5, #8c8c8c 28%, #dcdcdc 52%, #6c6c6c 78%, #efefef);
 }
-.menu-fill { background: radial-gradient(130% 90% at 80% 0%, #262626, #141414 70%); }
+.menu-fill { background: var(--menu-fill); }
 .menu.open .menu-blob { transform: scale(1); }
 .menu.open .menu-fill, .menu:not(.open) .menu-rim { transition-delay: .045s; }
 .menu.quick .menu-blob { transition-duration: .32s; transition-delay: 0s; }
@@ -129,7 +129,7 @@ html.menu-open { overflow: hidden; }
   height: .17em;
   margin-left: .16em;
   border-radius: 50%;
-  background: linear-gradient(180deg, #fff, #8a8a8a);
+  background: var(--bead);
   vertical-align: .08em;
 }
 

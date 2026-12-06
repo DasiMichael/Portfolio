@@ -50,7 +50,7 @@ html.is-loading #preloader.is-done { transform: translateY(-104%); border-radius
   transform-origin: 0 50%;
   transform: scaleX(var(--p, 0));
   /* liquid chrome: a bright sweep along a grey bar */
-  background: linear-gradient(90deg, #8a8a8a, #fff 45%, #b8b8b8 70%, #fff);
+  background: var(--bar);
 }
 
 @media (prefers-reduced-motion: reduce) {

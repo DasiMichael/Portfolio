@@ -19,6 +19,16 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
 - `css/tokens.css`: the design tokens, linked first: colours (`--bg`, `--ink`, `--body`, `--tag`, `--mute`, `--dim`, `--foot`),
   the two font stacks (`--font-head` Ultra, `--font-body` Inter), the two easings (`--ease-out`, `--ease-spring`) and the
   1728-frame unit (`--frame-u`, which each page sets as its `--u`). Change a value there and it changes on every page.
+  It holds two colour sets: dark (default) and `:root[data-theme="light"]` (warm paper, `--bg: #ebe9e4`).
+- Dark / light mode (`css/theme.css`, `js/theme.js`, the round chrome button at the end of `index.html`, bottom right on every
+  page): `<html data-theme="dark|light">` picks the token set. An inline script in `<head>` sets it before first paint from
+  `localStorage.theme` (dark unless the visitor chose light; to follow the system setting instead, swap that check for
+  `matchMedia('(prefers-color-scheme: light)')`), so nothing flashes. The button flips it, remembers the choice, updates
+  `<meta name="theme-color">`, cross-fades the colours (`html.theme-anim`, skipped for reduced motion) and fires a
+  `themechange` event, which `js/dust.js` uses to recolour its motes (pale on charcoal, dark on paper). The chrome buttons,
+  the phone mockups and the project cards keep their own colours in both themes; so that their labels stay readable
+  the pill / "My works" label, the burger bars and the "Scroll inside" chip are fixed white instead of `--ink`. New CSS should
+  use tokens (`--ink`, `--tag`, `--rule`, ...) rather than literal greys, or it will look wrong in one theme.
 - `index.html`, `css/style.css`: the page. Everything sits on the 1728x1117 design
   frame and scales with `--u` (one design unit in px).
 - `js/main.js`: Three.js scene. The head is relief-mapped from the PNG's silhouette and
@@ -29,7 +39,8 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   opening toward the gaze (`uGaze`, set in `updateHead`; fades to nothing at the lids). The eyes follow the cursor a touch
   ahead of the head and wander lazily when it is idle. Strength: the `.0092, .0038` pair in `eyeShift`.
 - Dusty charcoal background (all pages), kept faint: `body::before` in `css/style.css` is a sparse speckled grain (an inline
-  SVG noise tile; strength = the `1.1 0 0 0 -.74` alpha row) plus a faint haze and a vignette; `js/dust.js` drifts ~30-90
+  SVG noise tile, `--grain` in `css/tokens.css`; strength = the `1.1 0 0 0 -.74` alpha row) plus a faint haze and a vignette
+  (`--haze`, `--vignette`; light mode swaps them for dark specks on paper); `js/dust.js` drifts ~30-90
   tiny motes over it on a canvas behind the hero (`#dust`). They twinkle and shift slightly with the pointer. On desktop
   the cursor parts the dust, drags it along a little when it moves and lights the motes it passes; on touch screens a
   finger does the same and a tap puffs the dust outward. Reduced motion: still, no reaction.

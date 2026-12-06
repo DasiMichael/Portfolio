@@ -1,0 +1,53 @@
+/* ------------------------------------------------------------------
+   Theme toggle: a small round chrome button, fixed bottom right on every page (dark <-> light). Same metal as the menu's
+   burger. It shows the sun while the site is dark (press for light) and the moon while it is light. The two themes'
+   colours live in css/tokens.css; js/theme.js flips <html data-theme> and remembers the choice.
+   ------------------------------------------------------------------ */
+.theme-toggle {
+  position: fixed;
+  z-index: 96;                                         /* above the mobile menu (90) and the burger (95), below the preloader */
+  right: max(20px, calc(var(--frame-u) * 40));
+  bottom: max(20px, calc(var(--frame-u) * 40), env(safe-area-inset-bottom));
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--chrome-round);
+  box-shadow: 0 0 0 1.5px rgba(236, 236, 236, .85), 0 6px 14px rgba(0, 0, 0, .4), inset 0 1px 1px rgba(255, 255, 255, .55);
+  transition: transform .35s var(--ease-spring), filter .3s ease;
+}
+.theme-toggle:hover { transform: scale(1.08); filter: brightness(1.1); }
+.theme-toggle:active { transform: scale(.92); }
+.theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity .3s ease, transform .5s var(--ease-out);
+}
+.theme-toggle .ic-moon { fill: currentColor; stroke-width: 1.2; }
+/* the icon that is showing is the one for the theme you would switch to */
+:root[data-theme="light"] .theme-toggle .ic-sun,
+:root:not([data-theme="light"]) .theme-toggle .ic-moon { opacity: 0; transform: rotate(-70deg) scale(.5); }
+
+/* a quick cross-fade of the page colours when the theme flips (class added by js/theme.js for a moment only) */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color .4s ease, color .4s ease, border-color .4s ease, fill .4s ease, stroke .4s ease, box-shadow .4s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle, .theme-toggle svg { transition: none; }
+  html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: none !important; }
+}

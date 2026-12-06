@@ -11,18 +11,27 @@ cv.setAttribute('aria-hidden', 'true');
 document.body.prepend(cv);
 const ctx = cv.getContext('2d');
 
-// one soft round sprite, tinted warm grey, reused for every mote (a drawImage is far cheaper than a gradient per mote)
+// one soft round sprite, tinted warm grey (pale on the charcoal, dark on the light theme's paper), reused for every mote
+// (a drawImage is far cheaper than a gradient per mote). Redrawn when the theme changes (js/theme.js).
 const sprite = document.createElement('canvas');
 sprite.width = sprite.height = 64;
-{
+const TINT = { dark: '236,230,218', light: '78,68,54' };
+let boost = 1;                                                     // the light theme's motes are a touch fainter
+function paintSprite() {
+  const light = document.documentElement.dataset.theme === 'light';
+  const c = TINT[light ? 'light' : 'dark'];
+  boost = light ? 0.75 : 1;
   const g = sprite.getContext('2d');
+  g.clearRect(0, 0, 64, 64);
   const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, 'rgba(236,230,218,1)');
-  grad.addColorStop(0.25, 'rgba(236,230,218,.55)');
-  grad.addColorStop(1, 'rgba(236,230,218,0)');
+  grad.addColorStop(0, `rgba(${c},1)`);
+  grad.addColorStop(0.25, `rgba(${c},.55)`);
+  grad.addColorStop(1, `rgba(${c},0)`);
   g.fillStyle = grad;
   g.fillRect(0, 0, 64, 64);
 }
+paintSprite();
+addEventListener('themechange', () => { paintSprite(); if (reduce) draw(0, 0); });
 
 let W = 0, H = 0, dpr = 1, motes = [];
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };                       // -0.5 .. 0.5 across the window, smoothed (parallax)
@@ -104,7 +113,7 @@ function draw(dt, t) {
     if (m.y < -pad) m.y = H + pad; else if (m.y > H + pad) m.y = -pad;
     const tw = 0.65 + 0.35 * Math.sin(t * m.tw + m.ph);           // slow twinkle as it turns in the light
     const px = m.x - mouse.x * 22 * m.z, py = m.y - mouse.y * 15 * m.z;   // parallax: near motes shift more
-    ctx.globalAlpha = Math.min(0.9, m.a * tw * (1 + m.g * 2.2));
+    ctx.globalAlpha = Math.min(0.9, m.a * boost * tw * (1 + m.g * 2.2));
     const d = m.r * 2.4 * (1 + m.g * 0.35);
     ctx.drawImage(sprite, px - d / 2, py - d / 2, d, d);
   }
