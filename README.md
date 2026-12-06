@@ -63,7 +63,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   every time Work opens, and it is skipped for reduced motion (everything is simply shown). The `scroll-fx` class is set by the inline script in the `<head>` (before first paint, so a direct load of `#work` never flashes the cards fully open before they close); `work.js` adds `fx-ready`, and if that hasn't appeared after 5s the class is removed so the page is simply shown.
   Screenshots: `assets/work-zevib.jpg`, `assets/work-beere.jpg` (extracted from the PDF); `assets/work-qweek.jpg`, `assets/work-visionary.jpg`, `assets/work-console.jpg` (top crops of the Behance designs); `assets/work-anfani.jpg` (three light-mode phone screens of anfani.app on a yellow card, composed from live captures).
 - Case studies (`css/project.css`, `js/project.js`, `js/projects.js`): every project on Work opens its own page, `#project-<slug>`
-  (`#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`, `#project-anfani`), reached from the card, title link or "Explore project". One template
+  (`#project-anfani` first, then `#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`; the order is the order in `projects.js`), reached from the card, title link or "Explore project". One template
   serves all of them: `projects.js` holds each project's text and screenshots, `project.js` builds the page into `#detail-main`.
   The top uses the Work page's frame (headline "<Title> case study." on the left, the one-line summary and four facts on the
   right), then the cover card, Overview, The challenge, The approach (three points), The full design (a tall design scrolls inside its frame, then
