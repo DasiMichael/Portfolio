@@ -61,6 +61,7 @@ html.menu-open { overflow: hidden; }
   inset: 0;
   z-index: 90;
   overflow: hidden;
+  overscroll-behavior: contain;                        /* a swipe on the open menu must not scroll the page underneath it */
   visibility: hidden;
   pointer-events: none;
   transition: visibility 0s linear .95s;

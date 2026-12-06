@@ -8,11 +8,17 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body { height: 100%; background: var(--bg); color: var(--ink); }
+/* The page itself (the window) must be what scrolls. `body { overflow-x: hidden }` together with `height: 100%` made WebKit (Safari and
+   Chrome on iPhone) turn the body into its own scroll box: window.scrollY stayed 0, so Work's scroll animation and the case studies'
+   reveals never ran, and the address bar could not collapse. So: no overflow on body, and `clip` (which makes no scroll box) for the
+   sideways safety net. */
+html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* (the last two stop iOS inflating text in landscape) */
+html, body { background: var(--bg); color: var(--ink); }
 body {
+  min-height: 100%;
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* The hero is a fixed full-viewport layer for both views: the 3D canvas inside it keeps running behind the
@@ -21,8 +27,10 @@ body {
   position: fixed;
   left: 0;
   top: 0;
-  bottom: 0;
   width: 100vw;
+  height: 100vh;
+  height: 100lvh;                    /* the tallest the viewport gets: on iPhone the address bar slides away as you scroll, and a hero
+                                        that followed it would resize the 3D canvas (flicker, the head jumping) on every scroll */
   z-index: 0;
   overflow: hidden;
   background: transparent;           /* the dusty charcoal behind it (body::before + #dust) shows through */
@@ -80,7 +88,8 @@ body::before {
   left: 0;
   top: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;                    /* the tallest the viewport gets, so the canvas keeps its size as the iPhone's address bar moves */
   z-index: 0;
   pointer-events: none;
 }
@@ -117,7 +126,7 @@ body::before {
   margin: calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2);
   /* parked at its resting spot until main.js takes over */
   transform: translate3d(50vw,
-                         calc(50svh + (1008 - 558.5) * var(--u) + max(20px, 22 * var(--u)) + max(32.5 * var(--u), 20px)), 0);
+                         calc(50lvh + (1008 - 558.5) * var(--u) + max(20px, 22 * var(--u)) + max(32.5 * var(--u), 20px)), 0);
   display: block;
   color: #fff;                       /* the chrome button is dark in both themes, so its label stays white */
   text-decoration: none;

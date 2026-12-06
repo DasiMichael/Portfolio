@@ -20,6 +20,13 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   the two font stacks (`--font-head` Ultra, `--font-body` Inter), the two easings (`--ease-out`, `--ease-spring`) and the
   1728-frame unit (`--frame-u`, which each page sets as its `--u`). Change a value there and it changes on every page.
   It holds two colour sets: dark (default) and `:root[data-theme="light"]` (warm paper, `--bg: #ebe9e4`).
+- iPhone / WebKit notes (Safari and Chrome on iOS both use WebKit). The window must be what scrolls: `body { overflow-x: hidden }`
+  with `height: 100%` made WebKit turn the body into its own scroll box (`scrollY` stuck at 0, so Work's scroll animation and the
+  case-study reveals never ran, and the address bar couldn't collapse), so body uses `overflow-x: clip` and `min-height` instead
+  (css/style.css, css/about.css). The fixed layers that hold canvases (`.hero`, `#dust`) are `100lvh` tall, the largest the viewport
+  gets, so the address bar sliding away doesn't resize the WebGL canvas or re-scatter the dust. `-webkit-text-size-adjust: 100%`
+  stops iOS inflating text in landscape. To test without a phone: `npx playwright install webkit`, then open the site with
+  `devices['iPhone 13']` (the check that found the scroll bug was `window.scrollTo(0, 900)` followed by reading `scrollY`).
 - Dark / light mode (`css/theme.css`, `js/theme.js`, the round chrome button at the end of `index.html`, bottom right on every
   page): `<html data-theme="dark|light">` picks the token set. An inline script in `<head>` sets it before first paint from
   `localStorage.theme` (dark unless the visitor chose light; to follow the system setting instead, swap that check for

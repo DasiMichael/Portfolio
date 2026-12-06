@@ -33,7 +33,7 @@ function paintSprite() {
 paintSprite();
 addEventListener('themechange', () => { paintSprite(); if (reduce) draw(0, 0); });
 
-let W = 0, H = 0, dpr = 1, motes = [];
+let W = 0, H = 0, dpr = 1, cvDpr = 0, motes = [];
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };                       // -0.5 .. 0.5 across the window, smoothed (parallax)
 const ptr = { x: -1e4, y: -1e4, vx: 0, vy: 0, on: false, a: 0, touch: false, lx: 0, ly: 0, lt: 0 };
 
@@ -57,7 +57,11 @@ function seed() {
 
 function resize() {
   dpr = Math.min(devicePixelRatio || 1, 1.5);
-  W = innerWidth; H = innerHeight;
+  // the canvas is as tall as the viewport gets (100lvh, see #dust in css/style.css), so the iPhone's address bar sliding away does
+  // not change it: nothing is re-scattered or redrawn at a new size while you scroll
+  const nw = innerWidth, nh = cv.clientHeight || innerHeight;
+  if (nw === W && nh === H && dpr === cvDpr) return;
+  W = nw; H = nh; cvDpr = dpr;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   seed();
