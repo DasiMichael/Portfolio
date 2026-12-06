@@ -63,7 +63,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   every time Work opens, and it is skipped for reduced motion (everything is simply shown). The `scroll-fx` class is set by the inline script in the `<head>` (before first paint, so a direct load of `#work` never flashes the cards fully open before they close); `work.js` adds `fx-ready`, and if that hasn't appeared after 5s the class is removed so the page is simply shown.
   Screenshots: `assets/work-zevib.jpg`, `assets/work-beere.jpg` (extracted from the PDF); `assets/work-qweek.jpg`, `assets/work-visionary.jpg`, `assets/work-console.jpg` (top crops of the Behance designs); `assets/work-anfani.jpg` (three light-mode phone screens of anfani.app on a yellow card, composed from live captures).
 - Case studies (`css/project.css`, `js/project.js`, `js/projects.js`): every project on Work opens its own page, `#project-<slug>`
-  (`#project-anfani` first, then `#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`; the order is the order in `projects.js`), reached from the card, title link or "Explore project". One template
+  (`#project-anfani` first, then `#project-footfall`, `#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`; the order is the order in `projects.js`), reached from the card, title link or "Explore project". One template
   serves all of them: `projects.js` holds each project's text and screenshots, `project.js` builds the page into `#detail-main`.
   The top uses the Work page's frame (headline "<Title> case study." on the left, the one-line summary and four facts on the
   right), then the cover card, Overview, The challenge, The approach (three points), The full design (a tall design scrolls inside its frame, then
@@ -73,6 +73,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   **The text is a first draft written from what each design shows; check it and replace anything that isn't accurate.** To add
   a project: add an entry to `projects.js`, add its card to Work in `index.html` (a new `.project` with the next `--y`, and bump
   `--n` in `work.css`), and put its screenshot in `assets/`. The three Behance projects (Qweek, VLC 2025, Console.AI) use `full` (the whole long design in a frame that scrolls inside the page) and `crops` with `src` (slices kept in their own proportions): see the header of `projects.js`, and `assets/<name>-full.jpg`, `-d1/2/3.jpg`.
+  **Footfall** (`assets/work-footfall.jpg`, `footfall-full.jpg`, `footfall-d1/2/3.jpg`) is captured from the local prototype at `http://localhost:5181` (step screens, the report, details and street map) and uses the same phone frame with `dark: true` (black status strip).
   **Anfani is the mobile showcase:** its `full` has `phone: true`, so the scrolling design (`assets/anfani-full.jpg`, a 390px-wide light-mode capture at 2x, stitched from viewport shots) sits inside a drawn phone (`.d-device` in `project.css`), and its cover and slices (`anfani-d1/2/3.jpg`) are phone mockups on coloured backgrounds.
 - `css/contact.css`: page 4, "Let's make something good." (no PDF, so designed in the same system). A view inside `index.html`
   (`#contact-view`, URL `#contact`, reached from every page's nav); 1728x960 frame on

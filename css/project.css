@@ -214,6 +214,8 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
 }
 .d-phone .d-scroll-in:focus-visible { outline-offset: calc(var(--w) * .035); }
 .d-phone .d-scroll-in img { width: 100%; }
+.d-dark .d-status { background: #000; color: #fff; }
+.d-dark .d-scroll-in { background: #000; }
 .d-phone .d-hint { right: auto; left: 50%; bottom: calc(26 * var(--u)); transform: translateX(-50%); }
 
 .d-crop.d-shot { aspect-ratio: var(--ar); }

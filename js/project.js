@@ -44,7 +44,7 @@ export function renderProject(slug) {
       <section class="d-wide">
         <h2 class="d-h sr">The full design</h2>
         ${p.full && p.full.phone ? `
-        <figure class="d-full d-scroll d-phone sr" style="--card: ${p.card}">
+        <figure class="d-full d-scroll d-phone${p.full.dark ? ' d-dark' : ''} sr" style="--card: ${p.card}">
           <div class="d-device">
             <div class="d-island" aria-hidden="true"></div>
             <div class="d-status" aria-hidden="true"><span>9:41</span></div>

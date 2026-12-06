@@ -46,6 +46,35 @@ export const PROJECTS = [
     ],
   },
   {
+    slug: 'footfall',
+    title: 'Footfall',
+    tagline: 'Check the street before you spend a naira.',
+    card: '#cdebdb', ip: 25,
+    image: { src: 'assets/work-footfall.jpg', width: 1400, height: 875, alt: 'Footfall on three phones: the map of Lagos, the fit score of 52 out of 100 marked Risky with the Demand card, and the street map of rival pharmacies' },
+    meta: [['Role', 'Product design and prototype'], ['Type', 'Mobile web app'], ['Market', 'Lagos, Nigeria'], ['Status', 'Prototype']],
+    overview: [
+      'Footfall is a mobile web app that checks a street before a small business spends a naira on it. You pick what you want to open, drop a pin on a map of Lagos, set the cash you can put in, and it scores the idea against that street.',
+    ],
+    challenge: [
+      'Most small shops don’t fail because the owner is lazy. They fail because the idea doesn’t fit the street: who lives there, what they spend each week, who already sells it, and what the road costs to run on.',
+      'The app had to turn five hard questions into one answer a first-time shop owner can act on, in three taps, on a phone, with no spreadsheet.',
+    ],
+    approach: [
+      ['Three short steps', 'What are you opening, where, and how much can you put in. Nothing is picked for you, the map starts from your own location, and a step marker shows how far along you are, so the report is never more than three taps away.'],
+      ['One score, five checks', 'Demand, spending power, competition, friction and payback blend into a fit score out of 100, drawn as a ring of dots. Each check is a card you swipe through with one big number on it, from purchases a week to how long the cash takes to come back. Payback simply reads “Never” when the numbers don’t work.'],
+      ['Show the work', 'Details lists the rows behind each card and marks every number as live from OpenStreetMap, from your own field check, or as sample data. A street map with rivals, buyers and friction layers shows where the pressure is, and you can enter the rivals and rent you saw to re-check.'],
+    ],
+    full: { src: 'assets/footfall-full.jpg', width: 780, height: 2720, alt: 'The full Footfall report: the fit score ring, the verdict, the five check cards and the field-check form', phone: true, dark: true },
+    crops: [
+      { src: 'assets/footfall-d1.jpg', width: 1400, height: 700, alt: 'Three phones showing Footfall’s three steps: what are you opening, where would you open on a map of Lagos, and how much can you put in', wide: true },
+      { src: 'assets/footfall-d2.jpg', width: 1400, height: 1050, alt: 'Two phones showing the Competition and Payback check cards under a fit score of 52 out of 100, marked Risky' },
+      { src: 'assets/footfall-d3.jpg', width: 1400, height: 1050, alt: 'Two phones showing Footfall’s details list of nearby pharmacies and the street map with its Rivals, Buyers and Friction layers' },
+    ],
+    outcome: [
+      'A working prototype that tells a shop owner, in under a minute, whether an idea fits a street and what fits better. It runs on sample data for six Lagos streets with live OpenStreetMap layers on top, so the figures are illustrative, not measured.',
+    ],
+  },
+  {
     slug: 'zevib',
     title: 'ZeViB',
     tagline: 'A safer digital world starts with awareness.',
