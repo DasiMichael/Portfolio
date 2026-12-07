@@ -1,14 +1,18 @@
-// Dark / light theme: the round button (bottom right) flips <html data-theme> and remembers the choice in localStorage.
+// Dark / light theme. The site follows the visitor's system setting (prefers-color-scheme), live: if their device flips between
+// light and dark, so does the site. The switch (the round button, or the pill inside the phone menu) overrides that: the choice
+// is remembered in localStorage and from then on wins over the system.
 // The theme is first applied by the small inline script in index.html's <head>, before anything paints, so there is no flash
-// of the wrong colours; this module only handles the button. The colours themselves are in css/tokens.css.
+// of the wrong colours; this module handles the switch and the live following. The colours themselves are in css/tokens.css.
 // Other scripts that draw their own colours (js/dust.js) listen for the "themechange" event on window.
 const root = document.documentElement;
 const btns = [...document.querySelectorAll('[data-theme-toggle]')];   // the round button, and the one inside the phone menu
 const meta = document.querySelector('meta[name="theme-color"]');
 const COLOR = { dark: '#202020', light: '#ebe9e4' };               // the browser bar's colour, = --bg
+const system = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
 let fadeTimer = 0;
 
 export const theme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
+const chosen = () => { try { const t = localStorage.getItem('theme'); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } };
 
 function sync() {
   const t = theme();
@@ -21,24 +25,26 @@ function sync() {
   }
 }
 
-function set(t) {
-  root.classList.add('theme-anim');                                 // cross-fade the colours for a moment
+// show theme t (with a short cross-fade of the colours); `remember` stores it as the visitor's own choice
+function apply(t, remember) {
+  if (remember) { try { localStorage.setItem('theme', t); } catch (e) { /* private mode: the choice just isn't remembered */ } }
+  if (t === theme()) { sync(); return; }
+  root.classList.add('theme-anim');
   clearTimeout(fadeTimer);
   fadeTimer = setTimeout(() => root.classList.remove('theme-anim'), 450);
   root.dataset.theme = t;
-  try { localStorage.setItem('theme', t); } catch (e) { /* private mode: the choice just isn't remembered */ }
   sync();
   dispatchEvent(new CustomEvent('themechange', { detail: t }));
 }
 
 sync();
-for (const b of btns) b.addEventListener('click', () => set(theme() === 'light' ? 'dark' : 'light'));
+for (const b of btns) b.addEventListener('click', () => apply(theme() === 'light' ? 'dark' : 'light', true));
 
-// another tab changed it: follow
+// the system setting changed: follow it, unless the visitor has chosen for themselves
+const onSystem = () => { if (!chosen()) apply(system.matches ? 'light' : 'dark', false); };
+if (system) { if (system.addEventListener) system.addEventListener('change', onSystem); else if (system.addListener) system.addListener(onSystem); }
+
+// another tab changed the choice: follow
 addEventListener('storage', (e) => {
-  if (e.key === 'theme' && (e.newValue === 'light' || e.newValue === 'dark') && e.newValue !== theme()) {
-    root.dataset.theme = e.newValue;
-    sync();
-    dispatchEvent(new CustomEvent('themechange', { detail: e.newValue }));
-  }
+  if (e.key === 'theme' && (e.newValue === 'light' || e.newValue === 'dark')) apply(e.newValue, false);
 });

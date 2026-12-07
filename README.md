@@ -30,9 +30,11 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
 - Dark / light mode (`css/theme.css`, `js/theme.js`, the round chrome button at the end of `index.html`, bottom right on every
   desktop page; on phones it is top right on Home only, and on the other pages the same switch lives inside the open menu as a
   quiet "Light mode / Dark mode" pill, `.menu-theme`, so it doesn't compete with the menu button; every `[data-theme-toggle]`
-  button is wired by `js/theme.js`): `<html data-theme="dark|light">` picks the token set. An inline script in `<head>` sets it before first paint from
-  `localStorage.theme` (dark unless the visitor chose light; to follow the system setting instead, swap that check for
-  `matchMedia('(prefers-color-scheme: light)')`), so nothing flashes. The button flips it, remembers the choice, updates
+  button is wired by `js/theme.js`): `<html data-theme="dark|light">` picks the token set. An inline script in `<head>` sets it before first paint, so nothing
+  flashes: from `localStorage.theme` if the visitor has used the switch, otherwise from the system setting
+  (`prefers-color-scheme`; dark if that can't be read). `js/theme.js` keeps following the system live (a device that flips
+  between light and dark at sunset flips the site) until the switch has been used; the switch overrides the system and its
+  choice is remembered (to forget it: `localStorage.removeItem('theme')`). The button flips it, updates
   `<meta name="theme-color">`, cross-fades the colours (`html.theme-anim`, skipped for reduced motion) and fires a
   `themechange` event, which `js/dust.js` uses to recolour its motes (pale on charcoal, dark on paper). The chrome buttons,
   the phone mockups and the project cards keep their own colours in both themes; so that their labels stay readable
