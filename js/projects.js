@@ -66,20 +66,21 @@ export const PROJECTS = [
     title: 'ZeViB',
     tagline: 'A safer digital world starts with awareness.',
     card: '#f5f2eb', ip: 30,
-    image: { src: 'assets/work-zevib.jpg', width: 1800, height: 1108, alt: 'ZeViB website: “Your space. Your rules. Know the signs.”' },
+    image: { src: 'assets/work-zevib.jpg', width: 2000, height: 1231, alt: 'ZeViB website: “You deserve to feel safe online.”' },
     meta: [['Role', 'Product and visual design'], ['Platform', 'Web']],
     overview: [
       'The website for ZeViB, a prevention product from WarAID Foundation that helps young people in Lagos spot online pressure early.',
     ],
     approach: [
-      ['Put the reader in control', '“Your space. Your rules.” keeps the tone warm and on their side.'],
-      ['A clear path in four steps', 'See the risk, know the signs, break the cycle, build safer communities.'],
-      ['A bold, friendly look', 'A black canvas, one confident orange and a hand-drawn illustration.'],
+      ['Lead with reassurance', '“You deserve to feel safe online.” keeps the tone warm and on the reader’s side.'],
+      ['A clear path in four steps', 'See the risk, know the signs, break the cycle, find a safe listener.'],
+      ['A warm, friendly look', 'A cream canvas, one confident orange and a bold serif headline.'],
     ],
+    full: { src: 'assets/zevib-full.jpg', width: 2400, height: 7809, alt: 'The full ZeViB website design, from the hero “You deserve to feel safe online.” to the footer' },
     crops: [
-      { x: 14, y: 42, zoom: 1.9, wide: true },
-      { x: 80, y: 60, zoom: 1.85 },
-      { x: 55, y: 96, zoom: 2.6 },
+      { src: 'assets/zevib-d1.jpg', width: 2800, height: 1400, alt: 'ZeViB website, “Stay connected. Stay yourself.”: four steps, See the risk, Know the signs, Break the cycle and Find a safe listener, each with a photo', wide: true },
+      { src: 'assets/zevib-d2.jpg', width: 2800, height: 2100, alt: 'ZeViB website, “Not every red flag looks like one.”: three warning cards, then 58,000 teenagers reached and a WhatsApp contact QR code' },
+      { src: 'assets/zevib-d3.jpg', width: 2800, height: 2100, alt: 'ZeViB website hero: “You deserve to feel safe online.” with three photo cards and the Learn the safety signs button' },
     ],
   },
   {
@@ -87,7 +88,7 @@ export const PROJECTS = [
     title: 'Beere',
     tagline: 'Your digital growth partners.',
     card: '#cfcce3', ip: 25,
-    image: { src: 'assets/work-beere.jpg', width: 1440, height: 900, alt: 'Beere website: “Your Digital Growth Partners”' },
+    image: { src: 'assets/work-beere.jpg', width: 2000, height: 1250, alt: 'Beere website: “Your Digital Growth Partners”' },
     meta: [['Role', 'Web and visual design'], ['Platform', 'Responsive web']],
     overview: [
       'The website for Beere, a digital growth partner that builds websites for other businesses. It had to show that care at first glance.',
