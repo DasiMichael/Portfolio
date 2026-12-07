@@ -12,7 +12,17 @@ const system = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') :
 let fadeTimer = 0;
 
 export const theme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
-const chosen = () => { try { const t = localStorage.getItem('theme'); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } };
+const systemNow = () => (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');   // asked fresh each time, never a stale answer
+// The visitor's own choice, if they made one AND the system setting is still what it was then ('themeSys'). If the system has
+// changed since (they turned dark mode on or off on their device), the old choice is dropped and the system wins again.
+const chosen = () => {
+  try {
+    const t = localStorage.getItem('theme');
+    if (t !== 'light' && t !== 'dark') return null;
+    if (localStorage.getItem('themeSys') !== systemNow()) { localStorage.removeItem('theme'); localStorage.removeItem('themeSys'); return null; }
+    return t;
+  } catch (e) { return null; }
+};
 
 function sync() {
   const t = theme();
@@ -27,7 +37,7 @@ function sync() {
 
 // show theme t (with a short cross-fade of the colours); `remember` stores it as the visitor's own choice
 function apply(t, remember) {
-  if (remember) { try { localStorage.setItem('theme', t); } catch (e) { /* private mode: the choice just isn't remembered */ } }
+  if (remember) { try { localStorage.setItem('themeSys', systemNow()); localStorage.setItem('theme', t); } catch (e) { /* private mode: the choice just isn't remembered */ } }
   if (t === theme()) { sync(); return; }
   root.classList.add('theme-anim');
   clearTimeout(fadeTimer);
@@ -41,7 +51,6 @@ sync();
 for (const b of btns) b.addEventListener('click', () => apply(theme() === 'light' ? 'dark' : 'light', true));
 
 // the system setting changed: follow it, unless the visitor has chosen for themselves
-const systemNow = () => (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');   // asked fresh each time, never a stale answer
 const onSystem = () => { if (system && !chosen()) apply(systemNow(), false); };
 if (system) { if (system.addEventListener) system.addEventListener('change', onSystem); else if (system.addListener) system.addListener(onSystem); }
 // Not every browser announces the change while the page is in the background (iPhone Safari / Chrome often wait, or never
