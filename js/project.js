@@ -96,8 +96,6 @@ export function renderProject(slug) {
         </div>
       </section>
 
-      <section class="d-sec sr"><h2 class="d-h">The outcome</h2><div class="d-text">${paras(p.outcome)}</div></section>
-
       <a class="d-next sr" href="#project-${esc(next.slug)}" data-route="project" aria-label="Next project: ${esc(next.title)}">
         <span class="d-next-k">Next project</span>
         <span class="d-next-t">${esc(next.title)}</span>

@@ -3,11 +3,11 @@
 //
 // THE TEXT BELOW IS A FIRST DRAFT, written from what each design shows. Replace anything that isn't accurate
 // (facts, wording, role). Keep it short: this is a designer's portfolio, so the pictures lead. About one sentence for the
-// overview and the outcome, and one short line under each approach point (roughly 100 words a project).
+// overview and one short line under each approach point (roughly 70 words a project).
 //
 // Fields: slug (the URL), title, tagline (one line, shown beside the headline), card (the colour behind the screenshot),
 // ip (the screenshot's top inset on the card, in design units: see css/work.css), meta (small facts beside the headline),
-// overview (paragraph), approach (3 points), outcome (paragraphs),
+// overview (paragraph), approach (3 points),
 // image (the cover: src/width/height/alt, also used on the Work page's card).
 //
 // "The full design" section: either `full` (a tall design, a whole page: it scrolls inside its frame; add `phone: true` to
@@ -38,9 +38,6 @@ export const PROJECTS = [
       { src: 'assets/anfani-d2.jpg', width: 1400, height: 1050, alt: 'Two phones showing Anfani’s pricing: the Free plan, and the Pro and Enterprise plans marked Coming Soon' },
       { src: 'assets/anfani-d3.jpg', width: 1400, height: 1050, alt: 'Two phones showing Anfani’s Our Features section and its dark footer with sections and socials' },
     ],
-    outcome: [
-      'A mobile-first front door: one line of promise, six colourful cards and a simple offer. Start free.',
-    ],
   },
   {
     slug: 'footfall',
@@ -63,9 +60,6 @@ export const PROJECTS = [
       { src: 'assets/footfall-d2.jpg', width: 1400, height: 1050, alt: 'Two phones showing the Competition and Payback check cards under a fit score of 52 out of 100, marked Risky' },
       { src: 'assets/footfall-d3.jpg', width: 1400, height: 1050, alt: 'Two phones showing Footfall’s details list of nearby pharmacies and the street map with its Rivals, Buyers and Friction layers' },
     ],
-    outcome: [
-      'A working prototype that tells you in under a minute whether an idea fits a street. Figures are illustrative, not measured.',
-    ],
   },
   {
     slug: 'zevib',
@@ -87,9 +81,6 @@ export const PROJECTS = [
       { x: 80, y: 60, zoom: 1.85 },
       { x: 55, y: 96, zoom: 2.6 },
     ],
-    outcome: [
-      'First-stage launch planned for 10 December 2026, with a clear path from the first line into the warning signs.',
-    ],
   },
   {
     slug: 'beere',
@@ -110,9 +101,6 @@ export const PROJECTS = [
       { x: 50, y: 30, zoom: 1.9, wide: true },
       { x: 50, y: 92, zoom: 2.1 },
       { x: 18, y: 72, zoom: 2.4 },
-    ],
-    outcome: [
-      'One clear story and two obvious next steps: a calm base to grow the site from.',
     ],
   },
   {
@@ -136,9 +124,6 @@ export const PROJECTS = [
       { src: 'assets/qweek-d2.jpg', width: 1400, height: 1050, alt: 'Qweek web app on a laptop: the Book Your Delivery page with a map and driver card' },
       { src: 'assets/qweek-d3.jpg', width: 1400, height: 1050, alt: 'Qweek brand colours: Qweek Red, Qweek Black and Qweek Light Grey' },
     ],
-    outcome: [
-      'A web app and a brand that make the headline believable: a short booking flow and a map you can trust.',
-    ],
   },
   {
     slug: 'vlc',
@@ -161,9 +146,6 @@ export const PROJECTS = [
       { src: 'assets/visionary-d2.jpg', width: 1400, height: 1050, alt: 'VLC 2025 host cities section with six city cards and dates' },
       { src: 'assets/visionary-d3.jpg', width: 1400, height: 1050, alt: 'VLC 2025 ticket options, Standard, Premium and VIP, and the sponsors strip' },
     ],
-    outcome: [
-      'One page that carries a visitor from the countdown to a ticket choice.',
-    ],
   },
   {
     slug: 'console-ai',
@@ -185,9 +167,6 @@ export const PROJECTS = [
       { src: 'assets/console-d1.jpg', width: 1400, height: 700, alt: 'Console.AI visuals: an AI-driven design headline, a call-to-action card and the product on a laptop', wide: true },
       { src: 'assets/console-d2.jpg', width: 1400, height: 1050, alt: 'Console.AI hero: Verify to Trust AI, with the navigation and a Verifiable Computer Verifies section' },
       { src: 'assets/console-d3.jpg', width: 1400, height: 1050, alt: 'Console.AI problem section listing new AI threats, with a View solutions button' },
-    ],
-    outcome: [
-      'A landing page that makes a hard idea easy to follow: the promise, the problem, then the way in.',
     ],
   },
 ];
