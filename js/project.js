@@ -14,6 +14,36 @@ export const projectTitle = (slug) => `${projectBySlug(slug).title} — Case stu
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const paras = (list) => list.map((t) => `<p>${esc(t)}</p>`).join('');
 
+// The full-screen viewer for a design: one overlay, built when it is opened and removed when it is closed.
+let viewer = null;
+function closeViewer() {
+  if (!viewer) return;
+  const { el, opener } = viewer;
+  viewer = null;
+  el.remove();
+  document.removeEventListener('keydown', onViewerKey);
+  window.removeEventListener('hashchange', closeViewer);
+  if (opener && opener.focus) opener.focus({ preventScroll: true });
+}
+function onViewerKey(e) { if (e.key === 'Escape') closeViewer(); }
+function openViewer(src, title) {
+  if (viewer || !src) return;
+  const el = document.createElement('div');
+  el.className = 'd-viewer';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', `${title}: the full design`);
+  el.innerHTML = `<button type="button" class="d-viewer-x" aria-label="Close full screen"><span aria-hidden="true">✕</span></button>
+    <div class="d-viewer-sc"><img src="${esc(src.currentSrc || src.src)}" width="${src.width}" height="${src.height}" alt="${esc(src.alt)}"></div>`;
+  const x = el.querySelector('.d-viewer-x');
+  x.addEventListener('click', closeViewer);
+  document.body.appendChild(el);
+  viewer = { el, opener: document.activeElement };
+  document.addEventListener('keydown', onViewerKey);
+  window.addEventListener('hashchange', closeViewer);
+  x.focus({ preventScroll: true });
+}
+
 export function renderProject(slug) {
   if (!main) return null;
   const i = Math.max(0, PROJECTS.findIndex((p) => p.slug === slug));
@@ -26,7 +56,7 @@ export function renderProject(slug) {
       <a class="d-back" href="#work" data-route="work"><span aria-hidden="true">←</span> All work</a>
       <h1 class="d-headline"><span>${esc(p.title)}</span> <span>case study.</span></h1>
       <p class="d-lede">${esc(p.tagline)}</p>
-      <dl class="d-meta">${[['Designer', 'Dasi Michael Mauklo'], ...p.meta].map(([k, v]) => `<div><dt class="d-k">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <dl class="d-meta">${p.meta.map(([k, v]) => `<div><dt class="d-k">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     </div>
 
     <figure class="d-cover sr" style="--card: ${p.card}; --ip: ${p.ip}">${img('fetchpriority="high"')}</figure>
@@ -51,13 +81,13 @@ export function renderProject(slug) {
               <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy">
             </div>
           </div>
-          <figcaption class="d-hint" aria-hidden="true">Scroll inside the phone ↓</figcaption>
+          <figcaption class="d-hint" aria-hidden="true"><span class="h-d">Scroll inside the phone ↓</span><span class="h-m">Tap to open full screen</span></figcaption>
         </figure>` : p.full ? `
         <figure class="d-full d-scroll sr" style="--card: ${p.card}">
           <div class="d-scroll-in" tabindex="0" role="region" aria-label="${esc(p.title)}: the full design, scrollable">
             <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy">
           </div>
-          <figcaption class="d-hint" aria-hidden="true">Scroll inside to see the whole design ↓</figcaption>
+          <figcaption class="d-hint" aria-hidden="true"><span class="h-d">Scroll inside to see the whole design ↓</span><span class="h-m">Tap to open full screen</span></figcaption>
         </figure>` : `
         <figure class="d-full sr" style="--card: ${p.card}">${img('loading="lazy"')}</figure>`}
         <div class="d-crops">${p.crops.map((c, n) => c.src ? `
@@ -79,6 +109,12 @@ export function renderProject(slug) {
   // the hint on a scrollable design goes away once it has been scrolled
   main.querySelectorAll('.d-scroll-in').forEach((box) => {
     box.addEventListener('scroll', () => box.parentElement.classList.add('is-scrolled'), { passive: true, once: true });
+  });
+
+  // on phones and tablets, tapping the full design opens it full screen (scroll it there, pinch to zoom; ✕, Esc or back closes it)
+  const small = matchMedia('(max-width: 1099px)');
+  main.querySelectorAll('.d-full').forEach((fig) => {
+    fig.addEventListener('click', () => { if (small.matches) openViewer(fig.querySelector('img'), p.title); });
   });
 
   // sections rise / the screenshots open as they come into view (skipped for reduced motion: everything just shows)
