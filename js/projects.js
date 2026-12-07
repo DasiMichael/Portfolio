@@ -97,6 +97,7 @@ export const PROJECTS = [
       ['Show it, don’t claim it', 'Small cards around a phone give proof without crowding the headline.'],
       ['Quiet, confident styling', 'A light canvas, a dark button and one soft lilac accent.'],
     ],
+    full: { src: 'assets/beere-full.jpg', width: 567, height: 2000, alt: 'The full Beere landing page, from the hero “Your Digital Growth Partners” to the project timeline and footer' },
     crops: [
       { x: 50, y: 30, zoom: 1.9, wide: true },
       { x: 50, y: 92, zoom: 2.1 },
