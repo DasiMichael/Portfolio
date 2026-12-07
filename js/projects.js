@@ -99,9 +99,9 @@ export const PROJECTS = [
     ],
     full: { src: 'assets/beere-full.jpg', width: 2400, height: 8465, alt: 'The full Beere landing page, from the hero “Your Digital Growth Partners” to the project timeline and footer' },
     crops: [
-      { x: 50, y: 30, zoom: 1.9, wide: true },
-      { x: 50, y: 92, zoom: 2.1 },
-      { x: 18, y: 72, zoom: 2.4 },
+      { src: 'assets/beere-d1.jpg', width: 2800, height: 1400, alt: 'Beere website, “Built for ambition. Backed by results.”: a portrait card with 240+ websites launched, a project library of 18 industries and a client quote', wide: true },
+      { src: 'assets/beere-d2.jpg', width: 2800, height: 2100, alt: 'Beere website, “A beautiful website. And so much more.”: four cards on clear next steps, every screen, content and being found' },
+      { src: 'assets/beere-d3.jpg', width: 2800, height: 2100, alt: 'Beere website, Project timeline: Discover, Design, Build and launch, and Develop' },
     ],
   },
   {
