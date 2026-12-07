@@ -23,7 +23,7 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
 .d-meta > div { display: block; }
 
 /* ---- top: placed on the same frame as the Work page ---- */
-.d-hero { position: relative; height: calc(596 * var(--u)); }
+.d-hero { position: relative; height: calc(676 * var(--u)); }
 .d-back, .d-headline, .d-lede, .d-meta { position: absolute; }
 .d-back {
   left: calc(96 * var(--u));
@@ -63,6 +63,7 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
   grid-template-columns: 1fr 1fr;
   gap: calc(26 * var(--u)) calc(32 * var(--u));
 }
+.d-meta > div:first-child { grid-column: 1 / -1; }   /* "Designer" gets its own line: every project is my design */
 .d-k {
   font-weight: 400;
   text-transform: uppercase;

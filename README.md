@@ -90,7 +90,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   (`#project-anfani` first, then `#project-footfall`, `#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`; the order is the order in `projects.js`), reached from the card, title link or "Explore project". One template
   serves all of them: `projects.js` holds each project's text and screenshots, `project.js` builds the page into `#detail-main`.
   The top uses the Work page's frame (headline "<Title> case study." on the left, the one-line summary and four facts on the
-  right), then the cover card, Overview, The challenge, The approach (three points), The full design (a tall design scrolls inside its frame, then
+  right), then the cover card, Overview, The approach (three points), The full design (a tall design scrolls inside its frame, then
   detail slices), The outcome, and a "Next project" band that wraps round. Sections rise as they scroll in and the
   screenshots open like a window (`html.sr-fx`, skipped for reduced motion). Work <-> a case study <-> About / Contact use the
   same morph as the other inner pages (the headline retypes into "<Title> case study."); one project to the next is a crossfade.

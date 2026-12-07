@@ -26,14 +26,13 @@ export function renderProject(slug) {
       <a class="d-back" href="#work" data-route="work"><span aria-hidden="true">←</span> All work</a>
       <h1 class="d-headline"><span>${esc(p.title)}</span> <span>case study.</span></h1>
       <p class="d-lede">${esc(p.tagline)}</p>
-      <dl class="d-meta">${p.meta.map(([k, v]) => `<div><dt class="d-k">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <dl class="d-meta">${[['Designer', 'Dasi Michael Mauklo'], ...p.meta].map(([k, v]) => `<div><dt class="d-k">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     </div>
 
     <figure class="d-cover sr" style="--card: ${p.card}; --ip: ${p.ip}">${img('fetchpriority="high"')}</figure>
 
     <div class="d-body">
       <section class="d-sec sr"><h2 class="d-h">Overview</h2><div class="d-text">${paras(p.overview)}</div></section>
-      <section class="d-sec sr"><h2 class="d-h">The challenge</h2><div class="d-text">${paras(p.challenge)}</div></section>
       <section class="d-sec">
         <h2 class="d-h sr">The approach</h2>
         <ol class="d-points">${p.approach.map(([h, t], n) => `
