@@ -41,8 +41,14 @@ sync();
 for (const b of btns) b.addEventListener('click', () => apply(theme() === 'light' ? 'dark' : 'light', true));
 
 // the system setting changed: follow it, unless the visitor has chosen for themselves
-const onSystem = () => { if (!chosen()) apply(system.matches ? 'light' : 'dark', false); };
+const systemNow = () => (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');   // asked fresh each time, never a stale answer
+const onSystem = () => { if (system && !chosen()) apply(systemNow(), false); };
 if (system) { if (system.addEventListener) system.addEventListener('change', onSystem); else if (system.addListener) system.addListener(onSystem); }
+// Not every browser announces the change while the page is in the background (iPhone Safari / Chrome often wait, or never
+// say), so also look again whenever the page comes back to the front. Cheap: it only acts when the answer differs.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) onSystem(); });
+addEventListener('focus', onSystem);
+addEventListener('pageshow', onSystem);
 
 // another tab changed the choice: follow
 addEventListener('storage', (e) => {
