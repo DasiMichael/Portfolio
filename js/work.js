@@ -54,6 +54,18 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
     };
   }
 
+  // push one card's state into its custom properties
+  function write(it) {
+    const s = it.el.style;
+    s.setProperty('--e', smooth(it.e).toFixed(4));
+    s.setProperty('--t', smooth(clamp((it.e - 0.3) / 0.7)).toFixed(4));
+    s.setProperty('--d', smooth(clamp((it.e - 0.58) / 0.42)).toFixed(4));
+    s.setProperty('--x', smooth(it.x).toFixed(4));
+    s.setProperty('--m', it.m.toFixed(4));
+    const settled = it.e > 0.998 && it.x < 0.002;               // fully open: drop the clip so the focus ring shows
+    if (settled !== it.settled) { it.settled = settled; it.el.classList.toggle('settled', settled); }
+  }
+
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
@@ -68,15 +80,7 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
       it.m += (t.m - it.m) * kM;
       if (Math.abs(te - it.e) > 0.0008 || Math.abs(t.x - it.x) > 0.0008 || Math.abs(t.m - it.m) > 0.0008) busy = true;
       else { it.e = te; it.x = t.x; it.m = t.m; }
-      const e = smooth(it.e);
-      const s = it.el.style;
-      s.setProperty('--e', e.toFixed(4));
-      s.setProperty('--t', smooth(clamp((it.e - 0.3) / 0.7)).toFixed(4));
-      s.setProperty('--d', smooth(clamp((it.e - 0.58) / 0.42)).toFixed(4));
-      s.setProperty('--x', smooth(it.x).toFixed(4));
-      s.setProperty('--m', it.m.toFixed(4));
-      const settled = it.e > 0.998 && it.x < 0.002;               // fully open: drop the clip so the focus ring shows
-      if (settled !== it.settled) { it.settled = settled; it.el.classList.toggle('settled', settled); }
+      write(it);
     }
     if (busy && root.classList.contains('is-work')) requestAnimationFrame(frame);
     else running = false;
@@ -91,7 +95,9 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
 
   // every time Work opens, the cards start closed and open once the page has finished appearing
   function replay() {
-    for (const it of items) { it.e = 0; it.x = 0; it.m = 0; it.settled = false; it.el.classList.remove('settled'); }
+    // (written to the page right now, not on the next frame: the route can switch inside a rAF callback, and the page
+    // would then paint once with the previous visit's open cards before the first frame of ours runs)
+    for (const it of items) { it.e = 0; it.x = 0; it.m = 0; write(it); }
     // behind the preloader cover nothing should play: wait for it to lift first
     hold = root.classList.contains('is-loading') ? Infinity : performance.now() + 650;
     kick();
