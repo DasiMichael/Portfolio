@@ -3,7 +3,7 @@
 // of the wrong colours; this module only handles the button. The colours themselves are in css/tokens.css.
 // Other scripts that draw their own colours (js/dust.js) listen for the "themechange" event on window.
 const root = document.documentElement;
-const btn = document.getElementById('theme-toggle');
+const btns = [...document.querySelectorAll('[data-theme-toggle]')];   // the round button, and the one inside the phone menu
 const meta = document.querySelector('meta[name="theme-color"]');
 const COLOR = { dark: '#202020', light: '#ebe9e4' };               // the browser bar's colour, = --bg
 let fadeTimer = 0;
@@ -13,7 +13,12 @@ export const theme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
 function sync() {
   const t = theme();
   if (meta) meta.setAttribute('content', COLOR[t]);
-  if (btn) btn.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+  const label = t === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+  for (const b of btns) {
+    b.setAttribute('aria-label', label);
+    const txt = b.querySelector('.menu-theme-label');
+    if (txt) txt.textContent = t === 'light' ? 'Dark mode' : 'Light mode';
+  }
 }
 
 function set(t) {
@@ -27,7 +32,7 @@ function set(t) {
 }
 
 sync();
-if (btn) btn.addEventListener('click', () => set(theme() === 'light' ? 'dark' : 'light'));
+for (const b of btns) b.addEventListener('click', () => set(theme() === 'light' ? 'dark' : 'light'));
 
 // another tab changed it: follow
 addEventListener('storage', (e) => {

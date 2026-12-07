@@ -22,8 +22,9 @@
   box-shadow: 0 0 0 1.5px rgba(236, 236, 236, .85), 0 6px 14px rgba(0, 0, 0, .4), inset 0 1px 1px rgba(255, 255, 255, .55);
   transition: transform .35s var(--ease-spring), filter .3s ease;
 }
-/* phones: the button joins the top row, left of the menu's burger, instead of floating over the content (it sat on top of
-   "Explore project" on Work). Home has no burger, so there it takes the burger's place. Same right edge as the burger (menu.css). */
+/* phones: on About / Work / Contact / case studies the round button steps aside (two chrome circles next to each other fought
+   the menu button for attention) and the same switch lives inside the open menu instead (.menu-theme, below). Home has no menu
+   button, so there it stays as a small round button where the menu button would be. */
 @media (max-width: 1099px) {
   .theme-toggle {
     top: max(16px, env(safe-area-inset-top));
@@ -32,9 +33,40 @@
     width: 40px;
     height: 40px;
   }
-  html.is-about .theme-toggle, html.is-work .theme-toggle, html.is-contact .theme-toggle, html.is-project .theme-toggle { right: calc((100vw - min(760px, 100vw)) / 2 + clamp(20px, 6vw, 56px) + 54px); top: calc(max(16px, env(safe-area-inset-top)) + 3px); }
+  html.is-about .theme-toggle, html.is-work .theme-toggle, html.is-contact .theme-toggle, html.is-project .theme-toggle { display: none; }
   .theme-toggle svg { width: 18px; height: 18px; }
 }
+
+/* the switch inside the phone menu: a quiet outlined pill at the bottom right, opposite the name, fading in with it */
+.menu-theme {
+  position: absolute;
+  right: clamp(24px, 9vw, 72px);
+  bottom: max(20px, calc(env(safe-area-inset-bottom) - 8px));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px 11px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transition: opacity .2s ease, border-color .2s ease;
+}
+.menu.open .menu-theme { opacity: 1; transition: opacity .5s ease .85s, border-color .2s ease; }
+.menu-theme:active { border-color: var(--ink); }
+.menu-theme:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.menu-theme svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu-theme .ic-moon { fill: currentColor; stroke-width: 1.2; }
+:root[data-theme="light"] .menu-theme .ic-sun,
+:root:not([data-theme="light"]) .menu-theme .ic-moon { display: none; }
 .theme-toggle:hover { transform: scale(1.08); filter: brightness(1.1); }
 .theme-toggle:active { transform: scale(.92); }
 .theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
@@ -61,6 +93,6 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-toggle, .theme-toggle svg { transition: none; }
+  .theme-toggle, .theme-toggle svg, .menu-theme, .menu.open .menu-theme { transition: none; }
   html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: none !important; }
 }

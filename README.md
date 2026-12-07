@@ -28,7 +28,9 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   stops iOS inflating text in landscape. To test without a phone: `npx playwright install webkit`, then open the site with
   `devices['iPhone 13']` (the check that found the scroll bug was `window.scrollTo(0, 900)` followed by reading `scrollY`).
 - Dark / light mode (`css/theme.css`, `js/theme.js`, the round chrome button at the end of `index.html`, bottom right on every
-  page): `<html data-theme="dark|light">` picks the token set. An inline script in `<head>` sets it before first paint from
+  desktop page; on phones it is top right on Home only, and on the other pages the same switch lives inside the open menu as a
+  quiet "Light mode / Dark mode" pill, `.menu-theme`, so it doesn't compete with the menu button; every `[data-theme-toggle]`
+  button is wired by `js/theme.js`): `<html data-theme="dark|light">` picks the token set. An inline script in `<head>` sets it before first paint from
   `localStorage.theme` (dark unless the visitor chose light; to follow the system setting instead, swap that check for
   `matchMedia('(prefers-color-scheme: light)')`), so nothing flashes. The button flips it, remembers the choice, updates
   `<meta name="theme-color">`, cross-fades the colours (`html.theme-anim`, skipped for reduced motion) and fires a
