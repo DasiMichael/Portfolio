@@ -23,7 +23,7 @@ export const PROJECTS = [
     tagline: 'Opportunities that fit your goals, in your pocket.',
     card: '#fbe3a0', ip: 25,
     image: { src: 'assets/work-anfani.jpg', width: 1400, height: 875, alt: 'Anfani on three phones: “Find Fellowships That Perfectly Fit Your Goals”, the feature cards and the pricing' },
-    meta: [['Role', 'Product and visual design'], ['Type', 'Mobile web app'], ['For', 'Beere Softwares'], ['Platform', 'Mobile web and Android']],
+    meta: [['Role', 'Product and visual design'], ['Platform', 'Mobile web and Android']],
     overview: [
       'An AI-powered platform that matches people with verified scholarships, fellowships and grants, designed for the phone.',
     ],
@@ -48,7 +48,7 @@ export const PROJECTS = [
     tagline: 'Check the street before you spend a naira.',
     card: '#cdebdb', ip: 25,
     image: { src: 'assets/work-footfall.jpg', width: 1400, height: 875, alt: 'Footfall on three phones: the map of Lagos, the fit score of 52 out of 100 marked Risky with the Demand card, and the street map of rival pharmacies' },
-    meta: [['Role', 'Product design and prototype'], ['Type', 'Mobile web app'], ['Market', 'Lagos, Nigeria'], ['Status', 'Prototype']],
+    meta: [['Role', 'Product design and prototype'], ['Platform', 'Mobile web']],
     overview: [
       'A mobile web app that scores a business idea against a street in Lagos, before you spend a naira.',
     ],
@@ -73,7 +73,7 @@ export const PROJECTS = [
     tagline: 'A safer digital world starts with awareness.',
     card: '#f5f2eb', ip: 30,
     image: { src: 'assets/work-zevib.jpg', width: 1800, height: 1108, alt: 'ZeViB website: “Your space. Your rules. Know the signs.”' },
-    meta: [['Role', 'Product and visual design'], ['Type', 'Website'], ['For', 'WarAID Foundation'], ['Status', 'In development']],
+    meta: [['Role', 'Product and visual design'], ['Platform', 'Web']],
     overview: [
       'The website for ZeViB, a prevention product from WarAID Foundation that helps young people in Lagos spot online pressure early.',
     ],
@@ -97,7 +97,7 @@ export const PROJECTS = [
     tagline: 'Your digital growth partners.',
     card: '#cfcce3', ip: 25,
     image: { src: 'assets/work-beere.jpg', width: 1440, height: 900, alt: 'Beere website: “Your Digital Growth Partners”' },
-    meta: [['Role', 'Web and visual design'], ['Type', 'Website'], ['For', 'Beere'], ['Platform', 'Responsive web']],
+    meta: [['Role', 'Web and visual design'], ['Platform', 'Responsive web']],
     overview: [
       'The website for Beere, a digital growth partner that builds websites for other businesses. It had to show that care at first glance.',
     ],
@@ -121,7 +121,7 @@ export const PROJECTS = [
     tagline: 'Instant delivery for your everyday emergencies.',
     card: '#ecd9d4', ip: 25,
     image: { src: 'assets/work-qweek.jpg', width: 1400, height: 875, alt: 'Qweek: a hand holding a phone showing the delivery web app, with the Qweek logo' },
-    meta: [['Role', 'Product design and branding'], ['Type', 'Delivery web app'], ['Market', 'London'], ['Palette', 'Red, black, light grey']],
+    meta: [['Role', 'Product design and branding'], ['Platform', 'Web']],
     overview: [
       'A premium same-day delivery service for London. This covers its web app and its brand.',
     ],
@@ -146,7 +146,7 @@ export const PROJECTS = [
     tagline: 'A conference site that takes you from the countdown to your ticket.',
     card: '#e6d9f1', ip: 25,
     image: { src: 'assets/work-visionary.jpg', width: 1400, height: 875, alt: 'Visionary Leadership Conference 2025 website: a countdown and “Visions, Leadership & Community Conference 2025”' },
-    meta: [['Role', 'Web and visual design'], ['Type', 'Event website'], ['For', 'Visionary Leadership Conference'], ['Dates', '15–16 July 2025']],
+    meta: [['Role', 'Web and visual design'], ['Platform', 'Web']],
     overview: [
       'The event website for the Visionary Leadership Conference 2025, a women’s leadership event: what it is, where, when and how to register.',
     ],
@@ -171,7 +171,7 @@ export const PROJECTS = [
     tagline: 'Verify to trust AI.',
     card: '#d9dce8', ip: 25,
     image: { src: 'assets/work-console.jpg', width: 1400, height: 875, alt: 'Console.AI website shown on a laptop: “Verify to Trust AI”' },
-    meta: [['Role', 'Research, user flow, branding and UI'], ['Type', 'AI web app'], ['Format', 'Landing page'], ['Theme', 'Trust and verification']],
+    meta: [['Role', 'Research, user flow, branding and UI'], ['Platform', 'Web']],
     overview: [
       'The website for an AI platform that makes the case for trusting AI only once it has been verified.',
     ],
