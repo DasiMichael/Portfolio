@@ -9,8 +9,16 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Ultra&display=swap" rel="stylesheet">
-  <link rel="preload" href="assets/head.png" as="image">   <!-- the head: shown at once as the fallback, and read again by the 3D layer -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>   <!-- three.js (the 3D head) -->
+  <link rel="preload" href="assets/head.webp" as="image" type="image/webp" fetchpriority="high">   <!-- the head: shown at once as the fallback, and read again by the 3D layer -->
+  <!-- the module graph, fetched in parallel instead of one import after another -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+  <link rel="modulepreload" href="js/symbiote.js">
+  <link rel="modulepreload" href="js/project.js">
+  <link rel="modulepreload" href="js/projects.js">
+  <!-- fonts: not render-blocking (the page is covered by the preloader until js/preloader.js has seen them load) -->
+  <link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Ultra&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Ultra&display=swap"></noscript>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/preloader.css">
   <link rel="stylesheet" href="css/style.css">
@@ -50,7 +58,7 @@
     }
   </script>
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
   </script>
 </head>
 <body>
@@ -74,7 +82,7 @@
       </h1>
 
       <!-- Static fallbacks: visible while WebGL loads, or if it is unavailable -->
-      <img class="fb fb-head" src="assets/head.png" alt="" aria-hidden="true">
+      <img class="fb fb-head" src="assets/head.webp" alt="" aria-hidden="true">
     </div>
 
     <!-- 3D layer: the chrome head (looks at the cursor, and stays alive across both views) + stretchy goo -->
@@ -186,7 +194,7 @@
         </section>
 
         <figure class="portrait">
-          <img id="head" src="assets/head.png" width="1188" height="1324" alt="Chrome portrait of the designer">
+          <img id="head" src="assets/head.webp" width="1188" height="1324" alt="Chrome portrait of the designer">
           <figcaption>Same human. Different reflection.</figcaption>
         </figure>
 
@@ -217,7 +225,7 @@
 
         <article class="project" style="--y: 0; --card: #fbe3a0; --ip: 25">
           <a class="p-card" href="#project-anfani" data-route="project" aria-label="Anfani, a mobile web app that matches people with opportunities">
-            <img src="assets/work-anfani.jpg" width="1400" height="875" alt="Anfani on three phones: “Find Fellowships That Perfectly Fit Your Goals”, the feature cards and the pricing" decoding="async">
+            <img src="assets/work-anfani.webp" width="1400" height="875" loading="lazy" alt="Anfani on three phones: “Find Fellowships That Perfectly Fit Your Goals”, the feature cards and the pricing" decoding="async">
           </a>
           <h2 class="p-title">Anfani</h2>
           <p class="p-desc">Opportunities that fit your goals, in your pocket.</p>
@@ -226,7 +234,7 @@
 
         <article class="project" style="--y: 1000; --card: #cdebdb; --ip: 25">
           <a class="p-card" href="#project-footfall" data-route="project" aria-label="Footfall, a mobile web app that checks a street before a small business opens">
-            <img src="assets/work-footfall.jpg" width="1400" height="875" alt="Footfall on three phones: the map of Lagos, the fit score of 52 out of 100 marked Risky with the Demand card, and the street map of rival pharmacies" loading="lazy">
+            <img src="assets/work-footfall.webp" width="1400" height="875" alt="Footfall on three phones: the map of Lagos, the fit score of 52 out of 100 marked Risky with the Demand card, and the street map of rival pharmacies" loading="lazy">
           </a>
           <h2 class="p-title">Footfall</h2>
           <p class="p-desc">Check the street before you spend a naira.</p>
@@ -235,7 +243,7 @@
 
         <article class="project" style="--y: 2000; --card: #f5f2eb; --ip: 30">
           <a class="p-card" href="#project-zevib" data-route="project" aria-label="ZeViB, a website for digital safety">
-            <img src="assets/work-zevib.jpg" width="2000" height="1231" alt="ZeViB website: “You deserve to feel safe online.”" loading="lazy">
+            <img src="assets/work-zevib.webp" width="2000" height="1231" alt="ZeViB website: “You deserve to feel safe online.”" loading="lazy">
           </a>
           <h2 class="p-title">ZeViB</h2>
           <p class="p-desc">A safer digital world starts with awareness.</p>
@@ -247,7 +255,7 @@
 
         <article class="project" style="--y: 3000; --card: #cfcce3; --ip: 25">
           <a class="p-card" href="#project-beere" data-route="project" aria-label="Beere, a website for a digital growth partner">
-            <img src="assets/work-beere.jpg" width="2000" height="1250" alt="Beere website: “Your Digital Growth Partners”" loading="lazy">
+            <img src="assets/work-beere.webp" width="2000" height="1250" alt="Beere website: “Your Digital Growth Partners”" loading="lazy">
           </a>
           <h2 class="p-title">Beere</h2>
           <p class="p-desc">Your digital growth partners.</p>
@@ -256,7 +264,7 @@
 
         <article class="project" style="--y: 4000; --card: #ecd9d4; --ip: 25">
           <a class="p-card" href="#project-qweek" data-route="project" aria-label="Qweek, a same-day delivery web app">
-            <img src="assets/work-qweek.jpg" width="1400" height="875" alt="Qweek: a hand holding a phone showing the delivery web app, with the Qweek logo" loading="lazy">
+            <img src="assets/work-qweek.webp" width="1400" height="875" alt="Qweek: a hand holding a phone showing the delivery web app, with the Qweek logo" loading="lazy">
           </a>
           <h2 class="p-title">Qweek</h2>
           <p class="p-desc">Instant delivery for your everyday emergencies.</p>
@@ -265,7 +273,7 @@
 
         <article class="project" style="--y: 5000; --card: #e6d9f1; --ip: 25">
           <a class="p-card" href="#project-vlc" data-route="project" aria-label="VLC 2025, the Visionary Leadership Conference website">
-            <img src="assets/work-visionary.jpg" width="1400" height="875" alt="Visionary Leadership Conference 2025 website: a countdown and “Visions, Leadership &amp; Community Conference 2025”" loading="lazy">
+            <img src="assets/work-visionary.webp" width="1400" height="875" alt="Visionary Leadership Conference 2025 website: a countdown and “Visions, Leadership &amp; Community Conference 2025”" loading="lazy">
           </a>
           <h2 class="p-title">VLC 2025</h2>
           <p class="p-desc">A conference site from countdown to ticket.</p>
@@ -274,7 +282,7 @@
 
         <article class="project" style="--y: 6000; --card: #d9dce8; --ip: 25">
           <a class="p-card" href="#project-console-ai" data-route="project" aria-label="Console.AI, an AI platform website">
-            <img src="assets/work-console.jpg" width="1400" height="875" alt="Console.AI website shown on a laptop: “Verify to Trust AI”" loading="lazy">
+            <img src="assets/work-console.webp" width="1400" height="875" alt="Console.AI website shown on a laptop: “Verify to Trust AI”" loading="lazy">
           </a>
           <h2 class="p-title">Console.AI</h2>
           <p class="p-desc">Verify to trust AI.</p>
@@ -337,7 +345,7 @@
       <!-- Footer, centred, part of the page rather than a section of its own. The live 3D head sits on the <img>
            (the head's footprint, and the no-WebGL fallback), the same way it does on the About page. -->
       <footer class="c-foot">
-        <img id="contact-head" src="assets/head.png" width="1188" height="1324" alt="Chrome portrait of the designer">
+        <img id="contact-head" src="assets/head.webp" width="1188" height="1324" alt="Chrome portrait of the designer">
         <p class="c-foot-role">Product designer</p>
         <p class="c-foot-copy">© <span id="c-year">2026</span> Dasi Michael Mauklo</p>
       </footer>

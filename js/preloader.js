@@ -7,7 +7,10 @@ const root = document.documentElement;
 const pl = document.getElementById('preloader');
 
 if (pl && root.classList.contains('is-loading')) {
-  const MIN_MS = 1300, MAX_MS = 9000;
+  // The counter takes at least MIN_MS so it never just blinks past. Shorter on a repeat visit in the same tab/session: nobody needs the full show twice.
+  let seen = false;
+  try { seen = sessionStorage.getItem('plSeen') === '1'; sessionStorage.setItem('plSeen', '1'); } catch (e) { /* storage blocked: treat as a first visit */ }
+  const MIN_MS = seen ? 450 : 900, MAX_MS = 9000;
   const num = document.getElementById('pl-num');
   const fill = pl.querySelector('.pl-bar i');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,15 +20,18 @@ if (pl && root.classList.contains('is-loading')) {
   const part = { fonts: [false, 25], head: [false, 25], page: [false, 20], hero: [false, 30] };
   const done = (k) => { part[k][0] = true; };
 
+  // The fonts' stylesheet is loaded without blocking the first paint (index.html), so wait for it before asking for the fonts
+  const gf = document.getElementById('gfonts');
+  const sheetOk = () => (gf && !gf.sheet ? new Promise((res) => { gf.addEventListener('load', res, { once: true }); gf.addEventListener('error', res, { once: true }); }) : Promise.resolve());
   const fontsOk = () => document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load('400 1em Ultra'), document.fonts.load('400 1em Inter')]).catch(() => {})
+    ? sheetOk().then(() => Promise.all([document.fonts.load('400 1em Ultra'), document.fonts.load('400 1em Inter')])).catch(() => {})
     : Promise.resolve();
   fontsOk().then(() => { done('fonts'); pl.classList.add('pl-ready'); });
   setTimeout(() => pl.classList.add('pl-ready'), 1200);          // never leave the counter hidden
 
   const img = new Image();
   img.onload = img.onerror = () => done('head');
-  img.src = 'assets/head.png';
+  img.src = 'assets/head.webp';
 
   if (document.readyState === 'complete') done('page'); else addEventListener('load', () => done('page'));
   if (window.__heroReady) done('hero'); else addEventListener('hero:ready', () => done('hero'));
@@ -46,7 +52,7 @@ if (pl && root.classList.contains('is-loading')) {
       if (reduce) setTimeout(end, 350); else pl.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') end(); });
       setTimeout(() => { if (root.classList.contains('is-loading')) end(); }, 1600);   // if transitionend never comes
       dispatchEvent(new Event('preloader:lift'));
-    }, 280);                                                       // a beat at 100%
+    }, 160);                                                       // a beat at 100%
   }
 
   function tick(now) {

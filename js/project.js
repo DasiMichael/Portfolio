@@ -59,7 +59,7 @@ export function renderProject(slug) {
       <dl class="d-meta">${p.meta.map(([k, v]) => `<div><dt class="d-k">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     </div>
 
-    <figure class="d-cover sr" style="--card: ${p.card}; --ip: ${p.ip}">${img('fetchpriority="high"')}</figure>
+    <figure class="d-cover sr" style="--card: ${p.card}; --ip: ${p.ip}">${img('fetchpriority="high" decoding="async"')}</figure>
 
     <div class="d-body">
       <section class="d-sec sr"><h2 class="d-h">Overview</h2><div class="d-text">${paras(p.overview)}</div></section>
@@ -78,21 +78,21 @@ export function renderProject(slug) {
             <div class="d-island" aria-hidden="true"></div>
             <div class="d-status" aria-hidden="true"><span>9:41</span></div>
             <div class="d-scroll-in" tabindex="0" role="region" aria-label="${esc(p.title)}: the full mobile page, scrollable">
-              <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy">
+              <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy" decoding="async">
             </div>
           </div>
           <figcaption class="d-hint" aria-hidden="true"><span class="h-d">Scroll inside the phone ↓</span><span class="h-m">Tap to open full screen</span></figcaption>
         </figure>` : p.full ? `
         <figure class="d-full d-scroll sr" style="--card: ${p.card}">
           <div class="d-scroll-in" tabindex="0" role="region" aria-label="${esc(p.title)}: the full design, scrollable">
-            <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy">
+            <img src="${p.full.src}" width="${p.full.width}" height="${p.full.height}" alt="${esc(p.full.alt)}" loading="lazy" decoding="async">
           </div>
           <figcaption class="d-hint" aria-hidden="true"><span class="h-d">Scroll inside to see the whole design ↓</span><span class="h-m">Tap to open full screen</span></figcaption>
         </figure>` : `
-        <figure class="d-full sr" style="--card: ${p.card}">${img('loading="lazy"')}</figure>`}
+        <figure class="d-full sr" style="--card: ${p.card}">${img('loading="lazy" decoding="async"')}</figure>`}
         <div class="d-crops">${p.crops.map((c, n) => c.src ? `
-          <figure class="d-crop d-shot sr${c.wide ? ' wide' : ''}" style="--card: ${p.card}; --ar: ${c.width} / ${c.height}; --si: ${n}"><img src="${c.src}" width="${c.width}" height="${c.height}" alt="${esc(c.alt || '')}" loading="lazy"></figure>` : `
-          <figure class="d-crop sr${c.wide ? ' wide' : ''}" style="--card: ${p.card}; --zx: ${c.x}%; --zy: ${c.y}%; --zs: ${c.zoom}; --si: ${n}">${img('loading="lazy" alt=""')}</figure>`).join('')}
+          <figure class="d-crop d-shot sr${c.wide ? ' wide' : ''}" style="--card: ${p.card}; --ar: ${c.width} / ${c.height}; --si: ${n}"><img src="${c.src}" width="${c.width}" height="${c.height}" alt="${esc(c.alt || '')}" loading="lazy" decoding="async"></figure>` : `
+          <figure class="d-crop sr${c.wide ? ' wide' : ''}" style="--card: ${p.card}; --zx: ${c.x}%; --zy: ${c.y}%; --zs: ${c.zoom}; --si: ${n}">${img('loading="lazy" decoding="async" alt=""')}</figure>`).join('')}
         </div>
       </section>
 

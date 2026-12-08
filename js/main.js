@@ -6,7 +6,7 @@ import { attachSymbiote } from './symbiote.js';
    Layout, in design units on the 1728 x 1117 frame from the PDF.
    ------------------------------------------------------------------ */
 const DESIGN  = { w: 1728, h: 1117 };
-const HEAD    = { x: 535.5, y: 190.8, w: 660.9, h: 736.3 };           // head.png box
+const HEAD    = { x: 535.5, y: 190.8, w: 660.9, h: 736.3 };           // head.webp box
 const GOO_NATURAL_LENGTH = 350.8;                                      // rope length at which the goo is not stretched
 const GOO_TRUNK_R = 22;                                                // trunk radius
 
@@ -240,7 +240,7 @@ function buildDepth(image) {
     edge.push([((i % W) + 0.5) / W - 0.5, 0.5 - (Math.floor(i / W) + 0.5) / H]);
   }
 
-  // [u, v, amplitude, sigmaU, sigmaV]  (u,v in head.png uv, v measured from the top)
+  // [u, v, amplitude, sigmaU, sigmaV]  (u,v in head.webp uv, v measured from the top)
   const features = [
     [0.50, 0.595, 0.34, 0.050, 0.060],   // nose
     [0.50, 0.500, 0.10, 0.030, 0.080],   // nose bridge
@@ -1156,7 +1156,7 @@ async function boot() {
 
   const loader = new THREE.TextureLoader();
   const load = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
-  const headTex = await load('assets/head.png');
+  const headTex = await load('assets/head.webp');
   headTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   headTex.generateMipmaps = true;
   headTex.minFilter = THREE.LinearMipmapLinearFilter;

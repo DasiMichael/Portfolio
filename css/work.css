@@ -137,7 +137,8 @@ html.is-work .hero { visibility: hidden; }          /* the 3D layer has nothing 
 }
 
 /* ================================================================
-   Scroll animation (js/work.js sets --e / --t / --d / --m / --x on each .project; html.scroll-fx is only added
+   Scroll animation (js/work.js sets --e / --x / --m on each .p-card, --t on the title and --d / --x on the description and link,
+   each only where it is used, so a change restyles that one element and not the whole project; html.scroll-fx is only added
    when motion is allowed, so without it everything is simply shown)
    ================================================================ */
 html.scroll-fx .p-card {
@@ -155,7 +156,7 @@ html.scroll-fx .p-card img {
 
 /* title: the letters rise one after another out of a clipped line */
 html.scroll-fx .p-title:not([aria-label]) { visibility: hidden; }   /* until work.js has split it into letters: no flash of the plain title */
-html.scroll-fx .p-title { overflow: hidden; padding-bottom: .16em; opacity: calc(1 - .7 * var(--x, 0)); }
+html.scroll-fx .p-title { overflow: hidden; padding-bottom: .16em; }   /* (its fade-out as it leaves the top is set by work.js as an inline opacity: a custom property here would be inherited by every letter and restyle them all, every frame) */
 html.scroll-fx .p-title .ch {
   display: inline-block;
   translate: 0 calc((1 - clamp(0, calc(var(--t, 0) * (1 + var(--cn, 4) * .13) - var(--ci, 0) * .13), 1)) * 108%);   /* letter i starts .13 after letter i-1 and all are done at t = 1, whatever the length */

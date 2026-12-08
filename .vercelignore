@@ -1,0 +1,7 @@
+*.pdf
+.claude
+serve.ps1
+README.md
+.env*
+.gitignore
+promo

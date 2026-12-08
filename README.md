@@ -46,9 +46,31 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   frame and scales with `--u` (one design unit in px).
 - `js/main.js`: Three.js scene. The head is relief-mapped from the PNG's silhouette and
   leans toward the pointer. The goo is procedural: 32 hairline filaments (`N_FIL`, no thick trunk) that swing out from the head and grip the button from every side, along a spring-driven curve, chrome at the root (matching the head) fading to black symbiote. It is sticky: pulled strands go taut and thin, neck down, then snap one by one (each at its own stretch, `br` in `STRANDS`), recoil into the head and the button with a bead on the broken ends, and regrow when the button comes back.
-- Preloader (`css/preloader.css`, `js/preloader.js`, markup at the top of `<body>` in `index.html`): on every full page load a charcoal cover shows the name, "Product designer" and a big percentage with a chrome progress line. The percentage follows real loading (fonts 25, head picture 25, page load 20, the 3D head 30; `main.js` announces it with `hero:ready`), takes at least 1.3s (`MIN_MS`) so it never flashes past, and lifts like a curtain with a rounded lower edge. A safety timer lifts it after 9s, and an inline script in `<head>` removes it after 10s if the script never runs. `html.is-loading` is set before first paint (and locks scrolling); `preloader:lift` / `preloader:done` events let Work's card animation wait until the cover is on its way up. Reduced motion: a plain fade.
-- Loading: `assets/head.png` is preloaded and shown at once as the static fallback (`.fb-head`); `boot()` in `js/main.js` draws the first 3D frame and only then swaps the fallback for the canvas in a single frame (no crossfade, which showed a ghosted, half-transparent double head).
-- Eyes: the irises are part of `assets/head.png`, so `HEAD_FRAG` slides the picture a few pixels inside each eye
+- Preloader (`css/preloader.css`, `js/preloader.js`, markup at the top of `<body>` in `index.html`): on every full page load a charcoal cover shows the name, "Product designer" and a big percentage with a chrome progress line. The percentage follows real loading (fonts 25, head picture 25, page load 20, the 3D head 30; `main.js` announces it with `hero:ready`), takes at least 0.9s (`MIN_MS`; 0.45s on a repeat visit in the same tab, remembered in `sessionStorage.plSeen`) so it never flashes past, and lifts like a curtain with a rounded lower edge. A safety timer lifts it after 9s, and an inline script in `<head>` removes it after 10s if the script never runs. `html.is-loading` is set before first paint (and locks scrolling); `preloader:lift` / `preloader:done` events let Work's card animation wait until the cover is on its way up. Reduced motion: a plain fade.
+- Loading: `assets/head.webp` is preloaded and shown at once as the static fallback (`.fb-head`); `boot()` in `js/main.js` draws the first 3D frame and only then swaps the fallback for the canvas in a single frame (no crossfade, which showed a ghosted, half-transparent double head).
+- Performance (what makes it load fast and scroll smoothly; keep these when you change things):
+  - Images are WebP (`assets/*.webp`, about half the bytes of the old JPG/PNG at the same look). The one exception is
+    `assets/qweek-full.jpg`: that design is 17,892 px tall and WebP can't be taller than 16,383 px. To convert new images,
+    use quality 86 (the head: 92 with `alpha_quality=100`, because the 3D relief is built from its alpha) and keep every side under 16,383 px.
+  - `index.html` `<head>` starts the slow things early: `preconnect` to Google Fonts and jsDelivr, `preload` of `assets/head.webp`,
+    `modulepreload` of three.js and the modules `main.js` imports (so they download in parallel instead of one after another),
+    and the font stylesheet is non-blocking (`media="print"` swapped to `all` on load, with a `<noscript>` fallback). The
+    preloader waits for that stylesheet (`sheetOk()` in `js/preloader.js`), so the page still doesn't show unstyled text.
+    three.js is the `.min.js` build. If you add a module that `main.js` imports, add its `modulepreload` too.
+  - `vercel.json` sets cache headers: `/assets/*` for 30 days (they only change with a new filename), `/js/*` and `/css/*` for
+    5 minutes with stale-while-revalidate, so a deploy shows up quickly but repeat visits don't re-download.
+  - Work's scroll animation (`js/work.js`) is written not to force layout: card positions and heights are measured once
+    (`measure()`, redone on resize and when a card's size changes), never read inside the animation loop; custom properties
+    are set on the card / title / description they drive, not on the shared wrapper (they inherit, so setting them high up
+    restyles the whole subtree every frame), and only when their value changed. `warm()` fetches and decodes the Work covers
+    one at a time while the browser is idle (not on Save-Data or 2g), so the first scroll through Work doesn't decode images.
+  - Case-study images use `decoding="async"` (the tall frames are decoded off the main thread, which is what used to freeze
+    scrolling) and everything below the first screen is `loading="lazy"`.
+  - Measured on this machine against the previous version, throttled to a 4x slower CPU and a 4G connection: first paint
+    ~2.0s -> ~1.2s, fully loaded ~6.2s -> ~3.2s, transferred 3.1 MB -> 1.5 MB on first load; on a throttled phone profile
+    the largest paint went from 13.2s to 3.7s. Scrolling Work on the 4x phone profile: frames over 34 ms went from 26 to 6.
+    The remaining heavy moment is the first build of the 3D head (relief map, shader compile), which runs behind the preloader.
+- Eyes: the irises are part of `assets/head.webp`, so `HEAD_FRAG` slides the picture a few pixels inside each eye
   opening toward the gaze (`uGaze`, set in `updateHead`; fades to nothing at the lids). The eyes follow the cursor a touch
   ahead of the head and wander lazily when it is idle. Strength: the `.0092, .0038` pair in `eyeShift`.
 - Dusty charcoal background (all pages), kept faint: `body::before` in `css/style.css` is a sparse speckled grain (an inline
@@ -85,7 +107,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   to the full card), its screenshot zooms out and drifts up, the title's letters rise one by one, and the description and link
   fade up; as a card leaves the top it shrinks and dims. Progress is eased toward the scroll position so it glides, it replays
   every time Work opens, and it is skipped for reduced motion (everything is simply shown). The `scroll-fx` class is set by the inline script in the `<head>` (before first paint, so a direct load of `#work` never flashes the cards fully open before they close); `work.js` adds `fx-ready`, and if that hasn't appeared after 5s the class is removed so the page is simply shown.
-  Screenshots: `assets/work-zevib.jpg`, `assets/work-beere.jpg` (top of each design, 2000 px wide, rendered from the supplied PDFs; the same PDFs give `zevib-full.jpg`, `beere-full.jpg` and the `-d1/-d2/-d3` browser mockups); `assets/work-qweek.jpg`, `assets/work-visionary.jpg`, `assets/work-console.jpg` (top crops of the Behance designs); `assets/work-anfani.jpg` (three light-mode phone screens of anfani.app on a yellow card, composed from live captures).
+  Screenshots: `assets/work-zevib.webp`, `assets/work-beere.webp` (top of each design, 2000 px wide, rendered from the supplied PDFs; the same PDFs give `zevib-full.webp`, `beere-full.webp` and the `-d1/-d2/-d3` browser mockups); `assets/work-qweek.webp`, `assets/work-visionary.webp`, `assets/work-console.webp` (top crops of the Behance designs); `assets/work-anfani.webp` (three light-mode phone screens of anfani.app on a yellow card, composed from live captures).
 - Case studies (`css/project.css`, `js/project.js`, `js/projects.js`): every project on Work opens its own page, `#project-<slug>`
   (`#project-anfani` first, then `#project-footfall`, `#project-zevib`, `#project-beere`, `#project-qweek`, `#project-vlc`, `#project-console-ai`; the order is the order in `projects.js`), reached from the card, title link or "Explore project". One template
   serves all of them: `projects.js` holds each project's text and screenshots, `project.js` builds the page into `#detail-main`.
@@ -96,9 +118,9 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   same morph as the other inner pages (the headline retypes into "<Title> case study."); one project to the next is a crossfade.
   **The text is a first draft written from what each design shows; check it and replace anything that isn't accurate.** To add
   a project: add an entry to `projects.js`, add its card to Work in `index.html` (a new `.project` with the next `--y`, and bump
-  `--n` in `work.css`), and put its screenshot in `assets/`. The three Behance projects (Qweek, VLC 2025, Console.AI) use `full` (the whole long design in a frame that scrolls inside the page) and `crops` with `src` (slices kept in their own proportions): see the header of `projects.js`, and `assets/<name>-full.jpg`, `-d1/2/3.jpg`.
-  **Footfall** (`assets/work-footfall.jpg`, `footfall-full.jpg`, `footfall-d1/2/3.jpg`) is captured from the local prototype at `http://localhost:5181` (step screens, the report, details and street map) and uses the same phone frame with `dark: true` (black status strip).
-  **Anfani is the mobile showcase:** its `full` has `phone: true`, so the scrolling design (`assets/anfani-full.jpg`, a 390px-wide light-mode capture at 2x, stitched from viewport shots) sits inside a drawn phone (`.d-device` in `project.css`), and its cover and slices (`anfani-d1/2/3.jpg`) are phone mockups on coloured backgrounds.
+  `--n` in `work.css`), and put its screenshot in `assets/`. The three Behance projects (Qweek, VLC 2025, Console.AI) use `full` (the whole long design in a frame that scrolls inside the page) and `crops` with `src` (slices kept in their own proportions): see the header of `projects.js`, and `assets/<name>-full.webp`, `-d1/2/3.webp`.
+  **Footfall** (`assets/work-footfall.webp`, `footfall-full.webp`, `footfall-d1/2/3.webp`) is captured from the local prototype at `http://localhost:5181` (step screens, the report, details and street map) and uses the same phone frame with `dark: true` (black status strip).
+  **Anfani is the mobile showcase:** its `full` has `phone: true`, so the scrolling design (`assets/anfani-full.webp`, a 390px-wide light-mode capture at 2x, stitched from viewport shots) sits inside a drawn phone (`.d-device` in `project.css`), and its cover and slices (`anfani-d1/2/3.webp`) are phone mockups on coloured backgrounds.
 - `css/contact.css`: page 4, "Let's make something good." (no PDF, so designed in the same system). A view inside `index.html`
   (`#contact-view`, URL `#contact`, reached from every page's nav); 1728x960 frame on
   desktop, stacked under 1100px. Headline on the left, intro + email + links on the right (like Work), and a centred footer
@@ -118,7 +140,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   page's headline and slot are measured from its own layout (shown invisibly for a moment), and the page scrolls to the top
   first if needed. Timings: `MX` (about 1.6s). Home <-> About / Work use their own transitions.- Routing (`go`, `showRoute` in `js/main.js`): any `<a data-route="home|about|work">` pushes a history entry and switches
   view; Back/Forward and direct `#about` / `#work` links work. Other `#…` links are inert placeholders.
-- `assets/head.png`: extracted from `portfolo pdf.pdf` (the About page reuses the same image).
+- `assets/head.webp`: extracted from `portfolo pdf.pdf` (the About page reuses the same image).
 
 ## Tuning (top of `js/main.js`, `CFG`)
 

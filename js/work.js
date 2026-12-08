@@ -36,16 +36,26 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
     });
   }
 
-  const items = projects.map((el) => ({ el, card: el.querySelector('.p-card'), e: 0, x: 0, m: 0, settled: false }));
+  const items = projects.map((el) => ({
+    el, card: el.querySelector('.p-card'), title: el.querySelector('.p-title'),
+    after: [...el.querySelectorAll('.p-desc, .p-link')],           // the description and the link share one state
+    e: 0, x: 0, m: 0, settled: false, sig: '', off: 0, h: 1,
+  }));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (t) => t * t * (3 - 2 * t);
 
   let running = false, last = 0, hold = 0;                       // hold: the entrance waits until this time
 
-  function targets(it) {
-    const c = it.card;
-    const top = stage.getBoundingClientRect().top + c.offsetTop;  // layout position: unaffected by the card's own scale
-    const h = c.offsetHeight, vh = innerHeight;
+  // Each card's layout position and height, measured once (and again when the layout changes) instead of on every frame:
+  // reading them mid-frame, between the style writes, forced the browser to recalculate styles once per card per frame.
+  let geomDirty = true;
+  function measure() {
+    for (const it of items) { it.off = it.card.offsetTop; it.h = it.card.offsetHeight; }
+    geomDirty = false;
+  }
+  function targets(it, stageTop, vh) {                            // (innerHeight forces a layout in Chrome: read it once per frame, not per card)
+    const top = stageTop + it.off;                                // layout position: unaffected by the card's own scale
+    const h = it.h;
     const span = Math.max(vh * 0.5, 240);
     return {
       e: clamp((vh * 0.97 - top) / span),                         // opens as it rises from the bottom edge
@@ -53,27 +63,36 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
       m: clamp((vh - top) / (vh + h)),
     };
   }
-
-  // push one card's state into its custom properties
+  // push one card's state into its custom properties (only when it has changed: a card nowhere near the screen costs nothing)
   function write(it) {
-    const s = it.el.style;
-    s.setProperty('--e', smooth(it.e).toFixed(4));
-    s.setProperty('--t', smooth(clamp((it.e - 0.3) / 0.7)).toFixed(4));
-    s.setProperty('--d', smooth(clamp((it.e - 0.58) / 0.42)).toFixed(4));
-    s.setProperty('--x', smooth(it.x).toFixed(4));
-    s.setProperty('--m', it.m.toFixed(4));
+    const e = smooth(it.e).toFixed(4), x = smooth(it.x).toFixed(4), m = it.m.toFixed(4);
+    const sig = e + '|' + x + '|' + m;
+    if (sig !== it.sig) {
+      it.sig = sig;
+      // Each value goes only on the elements that use it. Custom properties are inherited, so one set on the whole project
+      // made the browser restyle every element inside it (the title's letters too) on every frame of a scroll.
+      const cs = it.card.style;
+      cs.setProperty('--e', e); cs.setProperty('--x', x); cs.setProperty('--m', m);
+      const t = smooth(clamp((it.e - 0.3) / 0.7)).toFixed(4);
+      if (t !== it.t) { it.t = t; if (it.title) it.title.style.setProperty('--t', t); }
+      if (it.title) it.title.style.opacity = (1 - 0.7 * smooth(it.x)).toFixed(3);
+      const d = smooth(clamp((it.e - 0.58) / 0.42)).toFixed(4);
+      for (const n of it.after) { n.style.setProperty('--d', d); n.style.setProperty('--x', x); }
+    }
     const settled = it.e > 0.998 && it.x < 0.002;               // fully open: drop the clip so the focus ring shows
     if (settled !== it.settled) { it.settled = settled; it.el.classList.toggle('settled', settled); }
   }
-
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const waiting = now < hold;
     let busy = waiting;
     const kE = 1 - Math.exp(-dt * 4.2), kM = 1 - Math.exp(-dt * 7);
+    if (geomDirty) measure();
+    const stageTop = stage.getBoundingClientRect().top;           // the layout reads of the frame, all before any writes
+    const vh = innerHeight;
     for (const it of items) {
-      const t = targets(it);
+      const t = targets(it, stageTop, vh);
       const te = waiting ? 0 : t.e;
       it.e += (te - it.e) * kE;
       it.x += (t.x - it.x) * kM;
@@ -97,6 +116,7 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
   function replay() {
     // (written to the page right now, not on the next frame: the route can switch inside a rAF callback, and the page
     // would then paint once with the previous visit's open cards before the first frame of ours runs)
+    geomDirty = true;                                             // (the page was hidden: measure it afresh)
     for (const it of items) { it.e = 0; it.x = 0; it.m = 0; write(it); }
     // behind the preloader cover nothing should play: wait for it to lift first
     hold = root.classList.contains('is-loading') ? Infinity : performance.now() + 650;
@@ -112,7 +132,30 @@ if (view && stage && projects.length && !matchMedia('(prefers-reduced-motion: re
   }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
   addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', kick);
+  addEventListener('resize', () => { geomDirty = true; kick(); });
+  // a card's height changes when its picture arrives (stacked layout) or the text reflows: measure again then
+  const ro = new ResizeObserver(() => { geomDirty = true; kick(); });
+  items.forEach((it) => ro.observe(it.card));
   if (was) replay();
-  else for (const it of items) it.el.style.setProperty('--e', 0);
+  else for (const it of items) it.card.style.setProperty('--e', 0);
+
+  // Work's pictures: fetched and decoded in the background once the page has settled (one per idle moment), so opening
+  // Work never waits for them and never stutters while they decode. Skipped on Save-Data and slow connections.
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 250));
+  function warm() {
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+    const imgs = [...view.querySelectorAll('.p-card img')];
+    let i = 0;
+    const next = () => {
+      if (i >= imgs.length) return;
+      const img = imgs[i++];
+      img.loading = 'eager';
+      (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => idle(next));
+    };
+    idle(next);
+  }
+  if (root.classList.contains('is-loading')) addEventListener('preloader:done', () => idle(warm), { once: true });
+  else idle(warm);
 }
+

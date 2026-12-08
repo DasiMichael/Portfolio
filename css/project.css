@@ -24,6 +24,7 @@ html.is-project .hero { visibility: hidden; }          /* the 3D layer has nothi
 
 /* ---- top: placed on the same frame as the Work page ---- */
 .d-hero { position: relative; height: calc(596 * var(--u)); }
+.detail .bar a { z-index: 2; }                                  /* the hero starts at the very top and comes later in the page, so without this it sat over the nav and swallowed its clicks */
 .d-back, .d-headline, .d-lede, .d-meta { position: absolute; }
 .d-back {
   left: calc(96 * var(--u));
