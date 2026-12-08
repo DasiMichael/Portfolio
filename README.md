@@ -70,6 +70,12 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
     ~2.0s -> ~1.2s, fully loaded ~6.2s -> ~3.2s, transferred 3.1 MB -> 1.5 MB on first load; on a throttled phone profile
     the largest paint went from 13.2s to 3.7s. Scrolling Work on the 4x phone profile: frames over 34 ms went from 26 to 6.
     The remaining heavy moment is the first build of the 3D head (relief map, shader compile), which runs behind the preloader.
+- SEO (`<head>` of `index.html`, `robots.txt`, `sitemap.xml`, `og-image.jpg`): title and description carry the name and what you design; `canonical`
+  points at `https://www.michael-folio.site/`; Open Graph and Twitter tags give link previews (`og-image.jpg`, 1200x630, made from the head and the name:
+  re-make it if the name or tagline changes); a JSON-LD `Person` + `WebSite` block says who the site is about (add LinkedIn / X to `sameAs` once those
+  links are real). Home has the only `<h1>`; About, Work and Contact headlines are `<h2>` (styled by class, so they look the same). Search engines
+  ignore everything after `#`, so About, Work and the case studies are not indexed on their own, and the sitemap lists only the home page; giving each
+  case study a real address (a prerendered page per project) is the next step if you want them to rank. After a deploy, submit the sitemap in Google Search Console.
 - Eyes: the irises are part of `assets/head.webp`, so `HEAD_FRAG` slides the picture a few pixels inside each eye
   opening toward the gaze (`uGaze`, set in `updateHead`; fades to nothing at the lids). The eyes follow the cursor a touch
   ahead of the head and wander lazily when it is idle. Strength: the `.0092, .0038` pair in `eyeShift`.
