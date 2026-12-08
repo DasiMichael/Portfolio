@@ -72,8 +72,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
     The remaining heavy moment is the first build of the 3D head (relief map, shader compile), which runs behind the preloader.
 - SEO (`<head>` of `index.html`, `robots.txt`, `sitemap.xml`, `og-image.jpg`): title and description carry the name and what you design; `canonical`
   points at `https://www.michael-folio.site/`; Open Graph and Twitter tags give link previews (`og-image.jpg`, 1200x630, made from the head and the name:
-  re-make it if the name or tagline changes); a JSON-LD `Person` + `WebSite` block says who the site is about (add LinkedIn / X to `sameAs` once those
-  links are real). Home has the only `<h1>`; About, Work and Contact headlines are `<h2>` (styled by class, so they look the same). Search engines
+  re-make it if the name or tagline changes); a JSON-LD `Person` + `WebSite` block says who the site is about (`sameAs` lists Behance, LinkedIn and X). Home has the only `<h1>`; About, Work and Contact headlines are `<h2>` (styled by class, so they look the same). Search engines
   ignore everything after `#`, so About, Work and the case studies are not indexed on their own, and the sitemap lists only the home page; giving each
   case study a real address (a prerendered page per project) is the next step if you want them to rank. After a deploy, submit the sitemap in Google Search Console.
 - Eyes: the irises are part of `assets/head.webp`, so `HEAD_FRAG` slides the picture a few pixels inside each eye
@@ -132,7 +131,7 @@ To open it on your phone (same Wi-Fi), run it from an Administrator PowerShell w
   desktop, stacked under 1100px. Headline on the left, intro + email + links on the right (like Work), and a centred footer
   that is part of the page: the live 3D head sits on its avatar `<img id="contact-head">` the way it does on About (it
   looks at the cursor, and on touch screens it can be dragged around). Edit the address (currently dasimichael2002@gmail.com) in the `mailto:` link in
-  `index.html`; Behance links to behance.net/dasimichael; the LinkedIn / X (Twitter) links are still placeholders (`#linkedin`, `#x`). There is no contact form.
+  `index.html`; Behance links to behance.net/dasimichael; LinkedIn is linkedin.com/in/dasi-michael and X is x.com/Mauklo_Dasi (the same three profiles are in the JSON-LD `sameAs` in `<head>`). There is no contact form.
 - Mobile menu (`css/menu.css`, `js/menu.js`, markup at the end of `index.html`): below 1100px the inline nav on About / Work /
   Contact is replaced by a chrome hamburger button (fixed, top right). Opening it floods the screen as liquid: a chrome-edged
   blob swells out of the button, a dark one follows and fills the screen, then the links (Home, About, Work, Contact) rise
